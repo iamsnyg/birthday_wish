@@ -1,26 +1,474 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --pink-primary: #e56b81;
+  --pink-deep: #d9526b;
+  --pink-soft: #f7c5cf;
+  --cream-bg: #fdf6f0;
+  --blush-bg: #fce8eb;
+  --lavender-bg: #f4eef8;
+  --text-dark: #38282e;
+  --text-muted: #7c676e;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* THEME PALETTES */
+body.theme-pastel-pink {
+  background: linear-gradient(155deg, #fdf6f0 0%, #fce8eb 52%, #f4eef8 100%);
+  --pink-primary: #e56b81;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+body.theme-lavender-dream {
+  background: linear-gradient(155deg, #f7f3fb 0%, #ede5f8 52%, #fcecf4 100%);
+  --pink-primary: #9b72cf;
+}
+
+body.theme-sunset-peach {
+  background: linear-gradient(155deg, #fff7ed 0%, #ffedd5 52%, #fce7f3 100%);
+  --pink-primary: #f97316;
+}
+
+body.theme-mint-celebration {
+  background: linear-gradient(155deg, #f0fdf4 0%, #dcfce7 52%, #fef3c7 100%);
+  --pink-primary: #10b981;
+}
+
+body.theme-midnight-starlight {
+  background: radial-gradient(circle at 30% 20%, #2b2440 0%, #191726 65%, #12101c 100%);
+  color: #f9f4f5;
+  --pink-primary: #f6cf76;
+}
+
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  padding: 0;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: var(--text-dark);
+  background: linear-gradient(155deg, #fdf6f0 0%, #fce8eb 52%, #f4eef8 100%);
+  min-height: 100dvh;
+  overflow-x: hidden;
+  transition: background 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  user-select: none;
+}
+
+body.dark-room {
+  background: radial-gradient(circle at 30% 20%, #2b2440 0%, #191726 65%, #12101c 100%);
+  color: #f9f4f5;
+}
+
+.font-serif-display {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.font-script {
+  font-family: 'Great Vibes', cursive;
+}
+
+.font-handwriting {
+  font-family: 'Caveat', cursive;
+}
+
+/* 3D Glossy Pastel Pink Pill Button */
+.btn-pill-pink {
+  background: linear-gradient(180deg, #f28296 0%, #e4637b 100%);
+  color: #ffffff;
+  border-radius: 9999px;
+  box-shadow:
+    0 10px 24px -6px rgba(228, 99, 123, 0.55),
+    inset 0 2px 3px rgba(255, 255, 255, 0.45),
+    inset 0 -3px 5px rgba(185, 55, 80, 0.3);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.btn-pill-pink:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow:
+    0 14px 28px -6px rgba(228, 99, 123, 0.65),
+    inset 0 2px 3px rgba(255, 255, 255, 0.55),
+    inset 0 -3px 5px rgba(185, 55, 80, 0.35);
+}
+
+.btn-pill-pink:active {
+  transform: translateY(1px) scale(0.97);
+}
+
+/* Golden Translucent Glass Button (Dark Room) */
+.btn-glass-gold {
+  background: linear-gradient(180deg, rgba(246, 206, 122, 0.28) 0%, rgba(212, 162, 76, 0.22) 100%);
+  border: 1px solid rgba(252, 224, 155, 0.45);
+  color: #ffefc7;
+  border-radius: 9999px;
+  backdrop-filter: blur(10px);
+  box-shadow:
+    0 10px 30px rgba(245, 194, 92, 0.22),
+    inset 0 1px 2px rgba(255, 248, 220, 0.4);
+  transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.btn-glass-gold:hover {
+  transform: translateY(-2px) scale(1.02);
+  background: linear-gradient(180deg, rgba(246, 206, 122, 0.38) 0%, rgba(212, 162, 76, 0.3) 100%);
+  box-shadow: 0 14px 36px rgba(245, 194, 92, 0.36);
+}
+
+/* Cream Replay Button */
+.btn-pill-cream {
+  background: linear-gradient(180deg, #ffffff 0%, #fdf3f5 100%);
+  color: #5b4349;
+  border: 1px solid rgba(229, 107, 129, 0.25);
+  border-radius: 9999px;
+  box-shadow:
+    0 10px 24px -6px rgba(145, 95, 108, 0.2),
+    inset 0 2px 2px #ffffff;
+  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.btn-pill-cream:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 14px 28px -6px rgba(145, 95, 108, 0.28);
+}
+
+/* Screen Transitions */
+.screen-section {
+  display: flex;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.screen-section.active {
+  display: flex;
+}
+
+.screen-section.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Animations */
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-8px) rotate(2deg); }
+}
+
+@keyframes floatGentle {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes swayBulb {
+  0%, 100% { transform: rotate(-3.5deg); }
+  50% { transform: rotate(3.5deg); }
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+@keyframes flickerFlame {
+  0%, 100% { transform: scaleY(1) scaleX(1) rotate(-1deg); opacity: 0.95; }
+  33% { transform: scaleY(1.08) scaleX(0.94) rotate(1.5deg); opacity: 1; }
+  66% { transform: scaleY(0.95) scaleX(1.04) rotate(-1.5deg); opacity: 0.9; }
+}
+
+@keyframes swipeGuide {
+  0% { transform: translateY(-48px); opacity: 0; }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translateY(58px); opacity: 0; }
+}
+
+@keyframes riseWishStar {
+  0% { transform: translateY(0) scale(0.5) rotate(0deg); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translateY(-240px) scale(1.25) rotate(180deg); opacity: 0; }
+}
+
+@keyframes floatBalloonUp {
+  0% { transform: translateY(110vh) rotate(-4deg); opacity: 0; }
+  10% { opacity: 0.95; }
+  50% { transform: translateY(45vh) rotate(4deg); }
+  90% { opacity: 0.95; }
+  100% { transform: translateY(-25vh) rotate(-3deg); opacity: 0; }
+}
+
+@keyframes eqBar {
+  0%, 100% { height: 4px; }
+  50% { height: 12px; }
+}
+
+.animate-float-slow { animation: floatSlow 5s ease-in-out infinite; }
+.animate-float-gentle { animation: floatGentle 3.8s ease-in-out infinite; }
+.animate-sway { transform-origin: top center; animation: swayBulb 4.2s ease-in-out infinite; }
+.animate-twinkle { animation: twinkle 2.6s ease-in-out infinite; }
+.animate-flame { transform-origin: bottom center; animation: flickerFlame 1.2s ease-in-out infinite; }
+.animate-swipe-guide { animation: swipeGuide 2s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+
+/* Envelope Flap Animation */
+.envelope-flap {
+  transform-origin: 160px 66px;
+  transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.envelope-opened .envelope-flap {
+  transform: rotateX(180deg);
+}
+.envelope-card-peek {
+  transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.envelope-opened .envelope-card-peek {
+  transform: translateY(-34px);
+}
+
+/* Sunburst Light Flood Overlay */
+.light-flood {
+  pointer-events: none;
+  background: radial-gradient(circle at 26% 18%, rgba(255, 250, 224, 1) 0%, rgba(255, 236, 179, 0.96) 35%, rgba(253, 246, 240, 0.98) 100%);
+  opacity: 0;
+  transform: scale(0.1);
+  transform-origin: 26% 18%;
+  transition: opacity 0.75s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.light-flood.flooding {
+  opacity: 1;
+  transform: scale(3.2);
+}
+
+/* Pastel Striped Room Wallpaper (Screen 3) */
+.pastel-stripes {
+  background-color: #faf6f0;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(224, 218, 245, 0.55) 0px,
+    rgba(224, 218, 245, 0.55) 36px,
+    rgba(255, 252, 238, 0.7) 36px,
+    rgba(255, 252, 238, 0.7) 72px
+  );
+}
+
+.scallop-fringe {
+  background: radial-gradient(circle at 10px 0, transparent 9px, #ffffff 10px);
+  background-size: 20px 14px;
+  background-repeat: repeat-x;
+}
+
+/* Lined Stationery Paper (Screen 7) */
+.lined-paper {
+  background-color: #fffdf9;
+  background-image:
+    linear-gradient(90deg, transparent 34px, rgba(229, 107, 129, 0.16) 34px, rgba(229, 107, 129, 0.16) 35px, transparent 35px),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 27px,
+      rgba(218, 195, 202, 0.32) 28px
+    );
+  box-shadow:
+    0 18px 40px -12px rgba(92, 58, 68, 0.14),
+    0 2px 6px rgba(92, 58, 68, 0.05);
+}
+
+/* Instagram Style Audio Waveform & Trimmer */
+.audio-track-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  background: #fce8eb;
+  border-radius: 9999px;
+  outline: none;
+}
+
+.audio-track-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #e56b81;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(229, 107, 129, 0.45);
+  border: 2px solid #ffffff;
+}
+
+/* Designer Birthday QR Card */
+.designer-qr-card {
+  background: radial-gradient(circle at 10% 20%, #ffffff 0%, #fffbf9 100%);
+  border: 2px dashed rgba(229, 107, 129, 0.35);
+  box-shadow:
+    0 16px 36px -10px rgba(185, 95, 115, 0.18),
+    0 4px 12px rgba(185, 95, 115, 0.06);
+}
+
+.polaroid-card:hover, .polaroid-card.zoomed {
+  transform: rotate(0deg) scale(1.07) !important;
+  box-shadow: 0 20px 36px -8px rgba(74, 48, 56, 0.25);
+  z-index: 30;
+}
+
+/* Candle Flame & Smoke Animation */
+@keyframes flameFlicker {
+  0%, 100% { transform: scale(1) rotate(-1.5deg); opacity: 0.95; }
+  25% { transform: scale(1.08, 0.95) rotate(2deg); opacity: 1; }
+  50% { transform: scale(0.92, 1.05) rotate(-2deg); opacity: 0.9; }
+  75% { transform: scale(1.04, 1) rotate(1deg); opacity: 1; }
+}
+
+@keyframes smokePuff {
+  0% { transform: translateY(0) scale(0.6); opacity: 0.8; }
+  50% { transform: translateY(-16px) scale(1.1) translateX(4px); opacity: 0.5; }
+  100% { transform: translateY(-32px) scale(1.5) translateX(-6px); opacity: 0; }
+}
+
+.candle-flame-active {
+  animation: flameFlicker 1.1s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+.candle-smoke {
+  animation: smokePuff 1.2s ease-out forwards;
+}
+
+/* 3D Tiered Custom Cake Shadows & Drips */
+.cake-tier-gradient {
+  background: linear-gradient(180deg, #fffcf9 0%, #fde8ed 40%, #f8c9d4 100%);
+  box-shadow: 
+    0 10px 25px -5px rgba(229, 107, 129, 0.25),
+    inset 0 2px 4px rgba(255, 255, 255, 0.9);
+}
+
+.cake-split-left {
+  transition: transform 0.85s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.cake-split-right {
+  transition: transform 0.85s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.cake-is-cut .cake-split-left {
+  transform: translateX(-24px) rotate(-3.5deg);
+}
+
+.cake-is-cut .cake-split-right {
+  transform: translateX(24px) rotate(3.5deg);
+}
+
+
+/* Knife Follower */
+.knife-blade {
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.18));
+  transition: transform 0.08s ease-out;
+}
+
+@keyframes knifeWiggle {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(10px) rotate(-6deg); }
+}
+
+.animate-knife-prompt {
+  animation: knifeWiggle 1.8s ease-in-out infinite;
+}
+
+/* Party Vibe Pop & Float Animations */
+@keyframes partyPopIn {
+  0% { transform: scale(0.35) translateY(20px); opacity: 0; }
+  60% { transform: scale(1.1) translateY(-6px); opacity: 1; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+.animate-party-pop {
+  animation: partyPopIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes partyFloatGentle {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-7px) rotate(2deg); }
+}
+
+.animate-party-float {
+  animation: partyFloatGentle 2.6s ease-in-out infinite;
+}
+
+/* Custom Scrollbar for Letter on small screens */
+.soft-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.soft-scroll::-webkit-scrollbar-thumb {
+  background: rgba(229, 107, 129, 0.3);
+  border-radius: 9999px;
+}
+
+/* ========================================================================= */
+/* Realistic Night Sky Keyframes (Slide 2) */
+/* ========================================================================= */
+@keyframes nightCloudDrift1 {
+  0% { transform: translate3d(-18px, 0, 0); }
+  50% { transform: translate3d(22px, -8px, 0); }
+  100% { transform: translate3d(-18px, 0, 0); }
+}
+
+@keyframes nightCloudDrift2 {
+  0% { transform: translate3d(20px, 0, 0); }
+  50% { transform: translate3d(-24px, 8px, 0); }
+  100% { transform: translate3d(20px, 0, 0); }
+}
+
+.animate-night-cloud-1 {
+  animation: nightCloudDrift1 20s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-night-cloud-2 {
+  animation: nightCloudDrift2 25s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes starTwinkleRealistic {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.85);
+    filter: drop-shadow(0 0 2px rgba(254, 240, 138, 0.3));
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+    filter: drop-shadow(0 0 7px rgba(254, 240, 138, 0.95));
+  }
+}
+
+.animate-star-twinkle-real {
+  animation: starTwinkleRealistic 3.4s ease-in-out infinite;
+}
+
+@keyframes moonHaloBreath {
+  0%, 100% {
+    opacity: 0.4;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scale(1.1);
+  }
+}
+
+.animate-moon-halo {
+  animation: moonHaloBreath 6s ease-in-out infinite;
+}
+
+@keyframes sleepBreathTeddy {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0) scale(1.02);
+  }
+}
+
+.animate-sleep-breath {
+  animation: sleepBreathTeddy 4.8s ease-in-out infinite;
 }
