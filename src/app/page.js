@@ -777,7 +777,14 @@ export default function Home() {
       if (musicBoxRef.current) {
         musicBoxRef.current.playPaperRustle();
         musicBoxRef.current.playSparkleChime();
-        if (!isPlayingMusic) {
+        if (customAudioUrl && customAudioRef.current) {
+          musicBoxRef.current.stop();
+          customAudioRef.current.currentTime = trimStart;
+          customAudioRef.current
+            .play()
+            .then(() => setIsPlayingMusic(true))
+            .catch(() => {});
+        } else if (!isPlayingMusic) {
           musicBoxRef.current.start();
           setIsPlayingMusic(true);
         }
@@ -988,6 +995,15 @@ export default function Home() {
     if (paragraphs.length > 0) {
       setLetterContent(paragraphs);
     }
+    if (customAudioUrl && customAudioRef.current) {
+      if (musicBoxRef.current) musicBoxRef.current.stop();
+      setIsAudioPreviewing(false);
+      customAudioRef.current.currentTime = trimStart;
+      customAudioRef.current
+        .play()
+        .then(() => setIsPlayingMusic(true))
+        .catch(() => {});
+    }
   };
 
   const buildSnapshot = () => ({
@@ -1182,7 +1198,15 @@ export default function Home() {
     <div className="relative flex flex-col items-center justify-between min-h-[100dvh] overflow-x-hidden">
       {/* Hidden Custom Audio Player */}
       {customAudioUrl && (
-        <audio ref={customAudioRef} src={customAudioUrl} preload="auto" />
+        <audio
+          ref={customAudioRef}
+          src={customAudioUrl}
+          preload="auto"
+          onEnded={() => {
+            setIsPlayingMusic(false);
+            setIsAudioPreviewing(false);
+          }}
+        />
       )}
 
       {/* Light Flood Overlay */}
@@ -1618,6 +1642,7 @@ export default function Home() {
             selectedFinaleTeddyImg={selectedFinaleTeddyImg}
             zoomedPolaroid={zoomedPolaroid}
             studioConfig={studioConfig}
+            canEditPhotos={isAdminOpen}
             onToggleZoom={setZoomedPolaroid}
             onPolaroidUpload={handlePolaroidUpload}
             onNext={() => goToStep(getNextStep(6))}

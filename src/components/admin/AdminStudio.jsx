@@ -720,28 +720,6 @@ export default function AdminStudio({
                   />
                 </div>
 
-                {customAudioUrl && (
-                  <audio
-                    ref={customAudioRef}
-                    src={customAudioUrl}
-                    onLoadedMetadata={(e) => {
-                      const dur = Math.floor(e.currentTarget.duration) || 30;
-                      setAudioDuration(dur);
-                    }}
-                    onTimeUpdate={(e) => {
-                      if (isAudioPreviewing && e.currentTarget.currentTime >= trimStart + trimWindow) {
-                        e.currentTarget.pause();
-                        setIsAudioPreviewing(false);
-                        e.currentTarget.currentTime = trimStart;
-                      }
-                    }}
-                    onEnded={() => {
-                      setIsPlayingMusic(false);
-                      setIsAudioPreviewing(false);
-                    }}
-                  />
-                )}
-
                 {customAudioUrl ? (
                   <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs space-y-3">
                     <div className="flex items-center justify-between gap-2">

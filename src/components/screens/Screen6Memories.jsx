@@ -17,6 +17,7 @@ export default function Screen6Memories({
   selectedFinaleTeddyImg,
   zoomedPolaroid,
   studioConfig = {},
+  canEditPhotos = false,
   onToggleZoom,
   onPolaroidUpload,
   onNext,
@@ -24,7 +25,7 @@ export default function Screen6Memories({
 }) {
   const showFilters = studioConfig.s6Filters !== false;
   const showStickers = studioConfig.s6Stickers !== false;
-  const allowUpload = studioConfig.s6Upload !== false;
+  const allowUpload = Boolean(canEditPhotos) && studioConfig.s6Upload !== false;
   const enableTilt = studioConfig.s6Tilt3D !== false;
   const [activeFilter, setActiveFilter] = useState("none");
   const [tiltState, setTiltState] = useState({ idx: -1, rx: 0, ry: 0 });
