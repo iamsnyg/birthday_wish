@@ -1,199 +1,41 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
+import { THEMES, DEFAULT_LETTER, FONT_MOODS, STUDIO_FONT_COLORS, SLIDE_LIST, INVITE_MESSAGE_TEMPLATES, DEFAULT_STUDIO_CONFIG } from "@/constants/birthdayConfig";
+import { encodeSharePayloadCompressed, encodeSharePayloadSync, decodeSharePayload } from "@/utils/shareCodec";
+import { compressImageFile } from "@/utils/imageCompress";
+import { MusicBoxEngine } from "@/utils/musicBox";
+import CursorSparkles from "@/components/effects/CursorSparkles";
+import Screen1Envelope from "@/components/screens/Screen1Envelope";
+import Screen2DarkRoom from "@/components/screens/Screen2DarkRoom";
+import Screen3PartyRoom from "@/components/screens/Screen3PartyRoom";
+import Screen4CakeCutting from "@/components/screens/Screen4CakeCutting";
+import Screen5MakeWish from "@/components/screens/Screen5MakeWish";
+import Screen6Memories from "@/components/screens/Screen6Memories";
+import Screen7Letter from "@/components/screens/Screen7Letter";
+import Screen8Finale from "@/components/screens/Screen8Finale";
+import CountdownGate from "@/components/screens/CountdownGate";
 
-// Available Melodies for Music Box
-const MELODIES = {
-  classic: {
-    name: "Classic Birthday",
-    notes: [
-      { f: 261.63, d: 0.35 }, { f: 261.63, d: 0.25 }, { f: 293.66, d: 0.6 }, { f: 261.63, d: 0.6 }, { f: 349.23, d: 0.6 }, { f: 329.63, d: 1.0 },
-      { f: 261.63, d: 0.35 }, { f: 261.63, d: 0.25 }, { f: 293.66, d: 0.6 }, { f: 261.63, d: 0.6 }, { f: 392.00, d: 0.6 }, { f: 349.23, d: 1.0 },
-      { f: 261.63, d: 0.35 }, { f: 261.63, d: 0.25 }, { f: 523.25, d: 0.6 }, { f: 440.00, d: 0.6 }, { f: 349.23, d: 0.5 }, { f: 329.63, d: 0.5 }, { f: 293.66, d: 0.9 },
-      { f: 466.16, d: 0.35 }, { f: 466.16, d: 0.25 }, { f: 440.00, d: 0.6 }, { f: 349.23, d: 0.6 }, { f: 392.00, d: 0.6 }, { f: 349.23, d: 1.1 }
-    ]
-  },
-  lullaby: {
-    name: "Gentle Lullaby (Twinkle)",
-    notes: [
-      { f: 261.63, d: 0.5 }, { f: 261.63, d: 0.5 }, { f: 392.00, d: 0.5 }, { f: 392.00, d: 0.5 }, { f: 440.00, d: 0.5 }, { f: 440.00, d: 0.5 }, { f: 392.00, d: 1.0 },
-      { f: 349.23, d: 0.5 }, { f: 349.23, d: 0.5 }, { f: 329.63, d: 0.5 }, { f: 329.63, d: 0.5 }, { f: 293.66, d: 0.5 }, { f: 293.66, d: 0.5 }, { f: 261.63, d: 1.0 },
-      { f: 392.00, d: 0.5 }, { f: 392.00, d: 0.5 }, { f: 349.23, d: 0.5 }, { f: 349.23, d: 0.5 }, { f: 329.63, d: 0.5 }, { f: 329.63, d: 0.5 }, { f: 293.66, d: 1.0 }
-    ]
-  },
-  joyful: {
-    name: "Joyful Ode",
-    notes: [
-      { f: 329.63, d: 0.4 }, { f: 329.63, d: 0.4 }, { f: 349.23, d: 0.4 }, { f: 392.00, d: 0.4 }, { f: 392.00, d: 0.4 }, { f: 349.23, d: 0.4 }, { f: 329.63, d: 0.4 }, { f: 293.66, d: 0.4 },
-      { f: 261.63, d: 0.4 }, { f: 261.63, d: 0.4 }, { f: 293.66, d: 0.4 }, { f: 329.63, d: 0.4 }, { f: 329.63, d: 0.6 }, { f: 293.66, d: 0.2 }, { f: 293.66, d: 0.8 }
-    ]
-  }
-};
-
-// Available Themes
-const THEMES = [
-  { id: "theme-pastel-pink", name: "🌸 Pastel Blush", bg: "#fce8eb", primary: "#e56b81" },
-  { id: "theme-lavender-dream", name: "💜 Lavender Dream", bg: "#ede5f8", primary: "#9b72cf" },
-  { id: "theme-sunset-peach", name: "🍑 Sunset Peach", bg: "#ffedd5", primary: "#f97316" },
-  { id: "theme-mint-celebration", name: "🌿 Mint Fresh", bg: "#dcfce7", primary: "#10b981" },
-  { id: "theme-midnight-starlight", name: "✨ Midnight Sky", bg: "#191726", primary: "#f6cf76" }
-];
-
-// Available Character Images in Public
-const IMAGE_OPTIONS = {
-  envelope: [
-    { label: "Floral Envelope", path: "/latter1.webp" }
-  ],
-  teddy: [
-    { label: "Teddy with Gift", path: "/teddy-gift1.webp" },
-    { label: "Balloon Teddy", path: "/ballon teady1.webp" },
-    { label: "Praying Teddy", path: "/pray-teddy1.webp" },
-    { label: "Sleepy Teddy", path: "/teady-sleep1.webp" },
-    { label: "Bunny Popper", path: "/teddy-dby-bomb1.webp" }
-  ],
-  cake: [
-    { label: "Strawberry Cream Cake", path: "/cake1.webp" }
-  ],
-  bouquet: [
-    { label: "Rose & Lavender Bouquet", path: "/booke1.webp" }
-  ],
-  camera: [
-    { label: "Vintage Instant Camera", path: "/cemara1.webp" }
-  ]
-};
-
-// Web Audio API Gentle Music Box Synthesizer
-class MusicBoxEngine {
-  constructor() {
-    this.ctx = null;
-    this.isPlaying = false;
-    this.timer = null;
-    this.noteIndex = 0;
-    this.melodyKey = "classic";
-  }
-
-  setMelody(key) {
-    if (MELODIES[key]) {
-      this.melodyKey = key;
-      this.noteIndex = 0;
-    }
-  }
-
-  initContext() {
-    if (!this.ctx && typeof window !== "undefined") {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (AudioCtx) {
-        this.ctx = new AudioCtx();
-      }
-    }
-    if (this.ctx && this.ctx.state === "suspended") {
-      this.ctx.resume();
-    }
-  }
-
-  playNote(freq, duration) {
-    if (!this.ctx || !this.isPlaying) return;
-    const now = this.ctx.currentTime;
-
-    const osc = this.ctx.createOscillator();
-    const overtone = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(freq, now);
-
-    overtone.type = "triangle";
-    overtone.frequency.setValueAtTime(freq * 2, now);
-
-    const overtoneGain = this.ctx.createGain();
-    overtoneGain.gain.setValueAtTime(0.018, now);
-    overtoneGain.gain.exponentialRampToValueAtTime(0.0001, now + duration * 0.9);
-
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.09, now + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0008, now + duration * 1.4);
-
-    osc.connect(gain);
-    overtone.connect(overtoneGain);
-    overtoneGain.connect(gain);
-    gain.connect(this.ctx.destination);
-
-    osc.start(now);
-    overtone.start(now);
-    osc.stop(now + duration * 1.5);
-    overtone.stop(now + duration * 1.5);
-  }
-
-  playSparkleChime() {
-    try {
-      this.initContext();
-      const notes = [523.25, 659.25, 783.99, 1046.5];
-      notes.forEach((n, idx) => {
-        setTimeout(() => {
-          if (!this.ctx) return;
-          const now = this.ctx.currentTime;
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(n, now);
-          gain.gain.setValueAtTime(0.06, now);
-          gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.45);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(now);
-          osc.stop(now + 0.5);
-        }, idx * 75);
-      });
-    } catch {}
-  }
-
-  start() {
-    try {
-      this.initContext();
-      if (this.isPlaying) return;
-      this.isPlaying = true;
-      this.scheduleNext();
-    } catch {}
-  }
-
-  scheduleNext() {
-    if (!this.isPlaying) return;
-    const melody = MELODIES[this.melodyKey].notes;
-    const note = melody[this.noteIndex % melody.length];
-    this.playNote(note.f, note.d);
-    this.noteIndex++;
-    this.timer = setTimeout(() => this.scheduleNext(), note.d * 780);
-  }
-
-  stop() {
-    this.isPlaying = false;
-    if (this.timer) {
-      clearTimeout(this.timer);
-      this.timer = null;
-    }
-  }
-
-  toggle() {
-    if (this.isPlaying) {
-      this.stop();
-    } else {
-      this.start();
-    }
-    return this.isPlaying;
-  }
-}
+const AdminStudio = dynamic(() => import("@/components/admin/AdminStudio"), {
+  ssr: false
+});
 
 export default function Home() {
   const [currentStep, setCurrentStep] = useState(1);
   const [isPlayingMusic, setIsPlayingMusic] = useState(false);
+  const [ambientMode, setAmbientMode] = useState("none");
   const [cakeSliced, setCakeSliced] = useState(false);
-  const [candlesBlown, setCandlesBlown] = useState([false, false, false]); // 3 candles: left, center, right
+  const [isKnifeCutting, setIsKnifeCutting] = useState(false);
+  const [knifeRevealed, setKnifeRevealed] = useState(false);
+  const [candlesBlown, setCandlesBlown] = useState([false, false, false]);
   const [wishMade, setWishMade] = useState(false);
   const [envelopeOpened, setEnvelopeOpened] = useState(false);
 
   const [lightsFlooding, setLightsFlooding] = useState(false);
   const [bulbLit, setBulbLit] = useState(false);
+  const [isScreenExiting, setIsScreenExiting] = useState(false);
   const [zoomedPolaroid, setZoomedPolaroid] = useState(null);
 
   // Customization state
@@ -204,36 +46,75 @@ export default function Home() {
   const [selectedMelody, setSelectedMelody] = useState("classic");
   const [selectedTeddyImg, setSelectedTeddyImg] = useState("/teddy-gift1.webp");
   const [selectedFinaleTeddyImg, setSelectedFinaleTeddyImg] = useState("/ballon teady1.webp");
-  const [letterContent, setLetterContent] = useState([
-    "Happy birthday, you wonderful human.",
-    "I wanted to make you something that felt a little like you — warm, a bit silly, and full of tiny surprises. So here it is: a small corner of the internet that exists only because you do.",
-    "Thank you for every late-night talk, every ridiculous inside joke, every time you showed up without being asked. You make ordinary days feel like something worth remembering.",
-    "This year, I hope you get the slow mornings, the loud laughs, the good news you've been waiting for, and at least one perfect slice of cake.",
-    "Whatever you wished for back there — I hope it finds you soon. And if it takes a little while, I'll be right here, cheering the loudest.",
-    "Happy birthday. Today is all yours."
+  const [polaroidPhotos, setPolaroidPhotos] = useState([
+    { customSrc: null, caption: "that sunny picnic", bg: "#fdf2d6", rot: "-rotate-3", cropPos: "center" },
+    { customSrc: null, caption: "counting stars", bg: "#221e38", rot: "rotate-3", cropPos: "center" },
+    { customSrc: null, caption: "the great baking disaster", bg: "#fceae8", rot: "-rotate-2", cropPos: "center" },
+    { customSrc: null, caption: "top of the world", bg: "#f5e1f7", rot: "rotate-2", cropPos: "center" }
   ]);
+  const [letterContent, setLetterContent] = useState(DEFAULT_LETTER);
+  const [giftVoucherText, setGiftVoucherText] = useState("1 Free Coffee Date & Movie Night ☕🎬");
+  const [giftType, setGiftType] = useState("voucher");
+  const [countdownTarget, setCountdownTarget] = useState("");
+  const [countdownUnlocked, setCountdownUnlocked] = useState(false);
+  const [nowTimestamp, setNowTimestamp] = useState(0);
+
+  useEffect(() => {
+    const syncNow = () => setNowTimestamp(Date.now());
+    queueMicrotask(syncNow);
+    const id = setInterval(syncNow, 15000);
+    return () => clearInterval(id);
+  }, []);
+  const [voiceNoteUrl, setVoiceNoteUrl] = useState(null);
+  const [isSharedGiftView, setIsSharedGiftView] = useState(false);
+  const [beatTick, setBeatTick] = useState(0);
+  const [draftLoaded, setDraftLoaded] = useState(false);
 
   // Custom Audio State (Instagram style trimmer)
   const [customAudioUrl, setCustomAudioUrl] = useState(null);
   const [customAudioName, setCustomAudioName] = useState("");
   const [audioDuration, setAudioDuration] = useState(30);
   const [trimStart, setTrimStart] = useState(0);
-  const [trimWindow] = useState(15); // 15s preview window like Instagram reels
+  const [trimWindow, setTrimWindow] = useState(30);
+  const [inviteTone, setInviteTone] = useState("cozy");
+  const [customInviteMsg, setCustomInviteMsg] = useState("");
+  const [compressedHash, setCompressedHash] = useState("");
+  const [shortWishId, setShortWishId] = useState("");
   const [isAudioPreviewing, setIsAudioPreviewing] = useState(false);
   const customAudioRef = useRef(null);
 
   // Admin Sidebar State
   const [isAdminOpen, setIsAdminOpen] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
-  const [activeTab, setActiveTab] = useState("details"); // details, theme, music, media, share
+  const [activeTab, setActiveTab] = useState("details");
+  const [adminPin, setAdminPin] = useState("");
+  const [inputAdminPin, setInputAdminPin] = useState("");
+  const [isPinPromptOpen, setIsPinPromptOpen] = useState(false);
+  const [pinAttempt, setPinAttempt] = useState("");
+  const [pinError, setPinError] = useState(false);
+
+  // V4 Studio Enhancements State
+  const [cakeFlavor, setCakeFlavor] = useState("strawberry");
+  const [cakeTopperText, setCakeTopperText] = useState("");
+  const [inputCakeTopper, setInputCakeTopper] = useState("");
+  const [fontMood, setFontMood] = useState("serif");
+  const [studioFontColor, setStudioFontColor] = useState("plum");
+  const [skipMemoriesSlide, setSkipMemoriesSlide] = useState(false);
+  const [studioConfig, setStudioConfig] = useState(DEFAULT_STUDIO_CONFIG);
+  const [customShareHost, setCustomShareHost] = useState("");
+  const [isGuestPreview, setIsGuestPreview] = useState(false);
+  const [profiles, setProfiles] = useState([]);
+  const [activeProfileId, setActiveProfileId] = useState("current");
 
   // Form inputs for admin panel
   const [inputRecipient, setInputRecipient] = useState("Aarav");
   const [inputSender, setInputSender] = useState("Riya");
   const [inputDate, setInputDate] = useState("28 September");
-  const [inputLetter, setInputLetter] = useState(letterContent.join("\n\n"));
+  const [inputLetter, setInputLetter] = useState(DEFAULT_LETTER.join("\n\n"));
+  const [inputGiftVoucher, setInputGiftVoucher] = useState("1 Free Coffee Date & Movie Night ☕🎬");
+  const [inputCountdown, setInputCountdown] = useState("");
 
-  // Audio Engine Ref
+  // Audio & Canvas Refs
   const musicBoxRef = useRef(null);
   const confettiCanvasRef = useRef(null);
   const confettiParticles = useRef([]);
@@ -242,40 +123,198 @@ export default function Home() {
   // Cake Swipe Refs
   const isSwipingCakeRef = useRef(false);
   const swipeStartYRef = useRef(0);
+  const touchNavStartRef = useRef(null);
   const [sliceProgress, setSliceProgress] = useState(0);
 
   // Wish stars
   const [wishStars, setWishStars] = useState([]);
 
-  // Generate Shareable URL
+  const handlePolaroidUpload = async (index, e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const compressedUrl = await compressImageFile(file);
+    if (!compressedUrl) return;
+    setPolaroidPhotos((prev) =>
+      prev.map((item, idx) => (idx === index ? { ...item, customSrc: compressedUrl } : item))
+    );
+  };
+
+  const handlePolaroidCaption = (index, newCaption) => {
+    setPolaroidPhotos((prev) =>
+      prev.map((item, idx) => (idx === index ? { ...item, caption: newCaption } : item))
+    );
+  };
+
+  const resetPolaroidPhoto = (index) => {
+    setPolaroidPhotos((prev) =>
+      prev.map((item, idx) => (idx === index ? { ...item, customSrc: null } : item))
+    );
+  };
+
+  const handleAddPolaroid = () => {
+    setPolaroidPhotos((prev) => {
+      if (prev.length >= 6) return prev;
+      const bgs = ["#fdf2d6", "#221e38", "#fceae8", "#f5e1f7", "#e0f2fe", "#dcfce7"];
+      const rots = ["-rotate-3", "rotate-3", "-rotate-2", "rotate-2", "-rotate-1", "rotate-1"];
+      const i = prev.length;
+      return [
+        ...prev,
+        { customSrc: null, caption: `sweet memory #${i + 1}`, bg: bgs[i % bgs.length], rot: rots[i % rots.length], cropPos: "center" }
+      ];
+    });
+  };
+
+  const handleRemovePolaroid = (index) => {
+    setPolaroidPhotos((prev) => (prev.length <= 2 ? prev : prev.filter((_, idx) => idx !== index)));
+  };
+
+  const handlePolaroidCrop = (index, cropPos) => {
+    setPolaroidPhotos((prev) =>
+      prev.map((item, idx) => (idx === index ? { ...item, cropPos } : item))
+    );
+  };
+
+  const handleMovePolaroid = (index, direction) => {
+    setPolaroidPhotos((prev) => {
+      const target = index + direction;
+      if (target < 0 || target >= prev.length) return prev;
+      const next = [...prev];
+      const temp = next[index];
+      next[index] = next[target];
+      next[target] = temp;
+      return next;
+    });
+  };
+
+  const handleSaveSelfieToPolaroid = (dataUrl) => {
+    setPolaroidPhotos((prev) => {
+      const emptyIdx = prev.findIndex((p) => !p.customSrc);
+      const targetIdx = emptyIdx !== -1 ? emptyIdx : 0;
+      return prev.map((item, idx) =>
+        idx === targetIdx
+          ? { ...item, customSrc: dataUrl, caption: item.customSrc ? item.caption : "party selfie! 📸" }
+          : item
+      );
+    });
+  };
+
+  const handleVoicePlayChange = (playing) => {
+    if (musicBoxRef.current) {
+      musicBoxRef.current.setDucked(playing);
+    }
+    if (customAudioRef.current) {
+      customAudioRef.current.volume = playing ? 0.18 : 1.0;
+    }
+  };
+
+  // Build compact share payload (omit unchanged defaults)
+  const sharePayload = useMemo(() => {
+    const payload = {};
+    if (recipientName !== "Aarav") payload.r = recipientName;
+    if (senderName !== "Riya") payload.s = senderName;
+    if (birthdayDate !== "28 September") payload.d = birthdayDate;
+    if (currentTheme !== "theme-pastel-pink") payload.t = currentTheme;
+    if (selectedMelody !== "classic") payload.m = selectedMelody;
+    if (selectedTeddyImg !== "/teddy-gift1.webp") payload.ti = selectedTeddyImg;
+    if (selectedFinaleTeddyImg !== "/ballon teady1.webp") payload.fi = selectedFinaleTeddyImg;
+    if (JSON.stringify(letterContent) !== JSON.stringify(DEFAULT_LETTER)) payload.l = letterContent;
+    if (giftVoucherText !== "1 Free Coffee Date & Movie Night ☕🎬") payload.g = giftVoucherText;
+    if (giftType !== "voucher") payload.gt = giftType;
+    if (countdownTarget) payload.cd = countdownTarget;
+    if (cakeFlavor !== "strawberry") payload.cf = cakeFlavor;
+    if (cakeTopperText) payload.ct = cakeTopperText;
+    if (fontMood !== "serif") payload.fm = fontMood;
+    if (skipMemoriesSlide) payload.sm = 1;
+    const scDiff = {};
+    for (const [k, v] of Object.entries(studioConfig)) {
+      if (JSON.stringify(v) !== JSON.stringify(DEFAULT_STUDIO_CONFIG[k])) {
+        scDiff[k] = v;
+      }
+    }
+    if (Object.keys(scDiff).length > 0) payload.sc = scDiff;
+    return payload;
+  }, [
+    recipientName,
+    senderName,
+    birthdayDate,
+    currentTheme,
+    selectedMelody,
+    selectedTeddyImg,
+    selectedFinaleTeddyImg,
+    letterContent,
+    giftVoucherText,
+    giftType,
+    countdownTarget,
+    cakeFlavor,
+    cakeTopperText,
+    fontMood,
+    skipMemoriesSlide,
+    studioConfig
+  ]);
+
+  // Asynchronously deflate-compress share payload and generate short /w/[id]
+  useEffect(() => {
+    let cancelled = false;
+    if (Object.keys(sharePayload).length === 0) {
+      queueMicrotask(() => {
+        if (!cancelled) {
+          setCompressedHash("");
+          setShortWishId("");
+        }
+      });
+      return;
+    }
+    const timer = setTimeout(async () => {
+      const hash = await encodeSharePayloadCompressed(sharePayload);
+      if (cancelled) return;
+      setCompressedHash(hash);
+      try {
+        const res = await fetch("/api/wish", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ hash })
+        });
+        if (res.ok) {
+          const json = await res.json();
+          if (!cancelled && json?.id) setShortWishId(json.id);
+        }
+      } catch {}
+    }, 250);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [sharePayload]);
+
   const getShareUrl = useCallback(() => {
     if (typeof window === "undefined") return "";
-    const payload = {
-      r: recipientName,
-      s: senderName,
-      d: birthdayDate,
-      t: currentTheme,
-      m: selectedMelody,
-      ti: selectedTeddyImg,
-      fi: selectedFinaleTeddyImg,
-      l: letterContent
-    };
-    try {
-      const encoded = btoa(encodeURIComponent(JSON.stringify(payload)));
-      return `${window.location.origin}${window.location.pathname}#${encoded}`;
-    } catch {
-      return window.location.href;
+    const origin = customShareHost.trim().replace(/\/+$/, "") || window.location.origin;
+    const baseUrl = `${origin}${window.location.pathname}`;
+    if (Object.keys(sharePayload).length === 0) return baseUrl;
+    if (shortWishId) {
+      return `${origin}/w/${shortWishId}`;
     }
-  }, [recipientName, senderName, birthdayDate, currentTheme, selectedMelody, selectedTeddyImg, selectedFinaleTeddyImg, letterContent]);
+    try {
+      const encoded = compressedHash || encodeSharePayloadSync(sharePayload);
+      return `${baseUrl}#${encoded}`;
+    } catch {
+      return baseUrl;
+    }
+  }, [sharePayload, compressedHash, shortWishId, customShareHost]);
 
-  // Read URL Hash once on mount using event listener or window check
+  // Read URL Hash once on mount
   useEffect(() => {
-    const handleHashLoad = () => {
+    const handleHashLoad = async () => {
       try {
+        const params = new URLSearchParams(window.location.search);
+        const forceAdmin = params.get("admin") === "1";
         const hash = window.location.hash.slice(1);
         if (!hash) return;
-        const jsonStr = decodeURIComponent(atob(hash));
-        const data = JSON.parse(jsonStr);
+        if (!forceAdmin) {
+          setIsSharedGiftView(true);
+        }
+        const data = await decodeSharePayload(hash);
+        if (!data) return;
         if (data.r) {
           setRecipientName(data.r);
           setInputRecipient(data.r);
@@ -292,57 +331,218 @@ export default function Home() {
         if (data.m) setSelectedMelody(data.m);
         if (data.ti) setSelectedTeddyImg(data.ti);
         if (data.fi) setSelectedFinaleTeddyImg(data.fi);
+        if (data.g) {
+          setGiftVoucherText(data.g);
+          setInputGiftVoucher(data.g);
+        }
+        if (data.gt) setGiftType(data.gt);
+        if (data.cd) {
+          setCountdownTarget(data.cd);
+          setInputCountdown(data.cd);
+        }
         if (data.l && Array.isArray(data.l)) {
           setLetterContent(data.l);
           setInputLetter(data.l.join("\n\n"));
         }
+        if (data.cf) setCakeFlavor(data.cf);
+        if (data.ct) {
+          setCakeTopperText(data.ct);
+          setInputCakeTopper(data.ct);
+        }
+        if (data.fm) setFontMood(data.fm);
+        if (data.sm) setSkipMemoriesSlide(true);
+        if (data.sc && typeof data.sc === "object") {
+          setStudioConfig({ ...DEFAULT_STUDIO_CONFIG, ...data.sc });
+        }
       } catch (e) {
-        console.warn("Could not parse hash config:", e);
+        console.warn("Invalid URL hash data", e);
       }
     };
+    handleHashLoad();
 
-    window.addEventListener("hashchange", handleHashLoad);
-    // Initialize if hash already exists
-    if (window.location.hash) {
-      window.setTimeout(handleHashLoad, 0);
-    }
-    return () => window.removeEventListener("hashchange", handleHashLoad);
+    // Load saved profiles list
+    try {
+      const savedProfiles = localStorage.getItem("birthday_wish_profiles_v1");
+      if (savedProfiles) {
+        const parsed = JSON.parse(savedProfiles);
+        if (Array.isArray(parsed)) queueMicrotask(() => setProfiles(parsed));
+      }
+    } catch {}
+
+    // Load auto-saved local draft if not viewing a shared gift URL
+    queueMicrotask(() => {
+      if (!window.location.hash.slice(1)) {
+        try {
+          const saved = localStorage.getItem("birthday_wish_draft_v1");
+          if (saved) {
+            const d = JSON.parse(saved);
+            if (d.recipientName) { setRecipientName(d.recipientName); setInputRecipient(d.recipientName); }
+            if (d.senderName) { setSenderName(d.senderName); setInputSender(d.senderName); }
+            if (d.birthdayDate) { setBirthdayDate(d.birthdayDate); setInputDate(d.birthdayDate); }
+            if (d.currentTheme) setCurrentTheme(d.currentTheme);
+            if (d.selectedMelody) setSelectedMelody(d.selectedMelody);
+            if (d.selectedTeddyImg) setSelectedTeddyImg(d.selectedTeddyImg);
+            if (d.selectedFinaleTeddyImg) setSelectedFinaleTeddyImg(d.selectedFinaleTeddyImg);
+            if (d.giftVoucherText) { setGiftVoucherText(d.giftVoucherText); setInputGiftVoucher(d.giftVoucherText); }
+            if (d.giftType) setGiftType(d.giftType);
+            if (d.countdownTarget !== undefined) { setCountdownTarget(d.countdownTarget); setInputCountdown(d.countdownTarget); }
+            if (d.adminPin) { setAdminPin(d.adminPin); setInputAdminPin(d.adminPin); }
+            if (d.cakeFlavor) setCakeFlavor(d.cakeFlavor);
+            if (d.cakeTopperText !== undefined) { setCakeTopperText(d.cakeTopperText); setInputCakeTopper(d.cakeTopperText); }
+            if (d.fontMood) setFontMood(d.fontMood);
+            if (d.studioFontColor) setStudioFontColor(d.studioFontColor);
+            if (d.skipMemoriesSlide !== undefined) setSkipMemoriesSlide(Boolean(d.skipMemoriesSlide));
+            if (d.studioConfig && typeof d.studioConfig === "object") {
+              setStudioConfig({ ...DEFAULT_STUDIO_CONFIG, ...d.studioConfig });
+            }
+            if (d.customShareHost !== undefined) setCustomShareHost(d.customShareHost);
+            if (Array.isArray(d.letterContent) && d.letterContent.length > 0) {
+              setLetterContent(d.letterContent);
+              setInputLetter(d.letterContent.join("\n\n"));
+            }
+            if (Array.isArray(d.polaroidPhotos) && d.polaroidPhotos.length >= 2) {
+              setPolaroidPhotos(
+                d.polaroidPhotos.map((p) => ({
+                  ...p,
+                  customSrc: p.customSrc && !String(p.customSrc).startsWith("blob:") ? p.customSrc : null,
+                  cropPos: p.cropPos || "center"
+                }))
+              );
+            }
+          }
+        } catch (e) {
+          console.warn("Could not load draft", e);
+        }
+      }
+      setDraftLoaded(true);
+    });
   }, []);
 
+  // Auto-save Admin draft to localStorage (debounced 450ms for zero-lag typing)
+  useEffect(() => {
+    if (!draftLoaded || isSharedGiftView) return;
+    const timer = setTimeout(() => {
+      try {
+        const payload = {
+          recipientName,
+          senderName,
+          birthdayDate,
+          currentTheme,
+          selectedMelody,
+          selectedTeddyImg,
+          selectedFinaleTeddyImg,
+          giftVoucherText,
+          giftType,
+          countdownTarget,
+          adminPin,
+          cakeFlavor,
+          cakeTopperText,
+          fontMood,
+          studioFontColor,
+          skipMemoriesSlide,
+          studioConfig,
+          customShareHost,
+          letterContent,
+          polaroidPhotos: polaroidPhotos.map((p) => ({
+            ...p,
+            customSrc: p.customSrc && String(p.customSrc).startsWith("data:") ? p.customSrc : null
+          }))
+        };
+        localStorage.setItem("birthday_wish_draft_v1", JSON.stringify(payload));
+      } catch (e) {
+        console.warn("Could not save draft", e);
+      }
+    }, 450);
+    return () => clearTimeout(timer);
+  }, [
+    draftLoaded,
+    isSharedGiftView,
+    recipientName,
+    senderName,
+    birthdayDate,
+    currentTheme,
+    selectedMelody,
+    selectedTeddyImg,
+    selectedFinaleTeddyImg,
+    giftVoucherText,
+    giftType,
+    countdownTarget,
+    adminPin,
+    cakeFlavor,
+    cakeTopperText,
+    fontMood,
+    studioFontColor,
+    skipMemoriesSlide,
+    studioConfig,
+    customShareHost,
+    letterContent,
+    polaroidPhotos
+  ]);
 
-  // Initialize Audio Engine once
+  const currentStepRef = useRef(currentStep);
+  useEffect(() => {
+    currentStepRef.current = currentStep;
+  }, [currentStep]);
+
+  // Initialize MusicBox (only pulse beatTick on Slide 3 to avoid unnecessary re-renders)
   useEffect(() => {
     musicBoxRef.current = new MusicBoxEngine();
+    musicBoxRef.current.setOnBeat(() => {
+      if (currentStepRef.current === 3) {
+        setBeatTick((t) => t + 1);
+      }
+    });
     return () => {
-      if (musicBoxRef.current) {
-        musicBoxRef.current.stop();
-      }
-      if (animFrameRef.current) {
-        cancelAnimationFrame(animFrameRef.current);
-      }
+      if (musicBoxRef.current) musicBoxRef.current.stop();
+      if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
     };
   }, []);
 
-  // Update Melody
+  // Sync melody
   useEffect(() => {
     if (musicBoxRef.current) {
       musicBoxRef.current.setMelody(selectedMelody);
     }
   }, [selectedMelody]);
 
-  // Update Body Theme
+  // Custom audio trim loop handler
   useEffect(() => {
-    if (typeof document !== "undefined") {
-      document.body.className = `${currentTheme} min-h-full flex flex-col font-sans`;
-      if (currentStep === 2) {
-        document.body.classList.add("dark-room");
-      } else if (currentStep === 3) {
-        document.body.classList.add("pastel-stripes");
+    const audio = customAudioRef.current;
+    if (!audio) return;
+    const handleTimeUpdate = () => {
+      if (audio.currentTime >= trimStart + trimWindow) {
+        audio.currentTime = trimStart;
       }
+    };
+    const handleLoadedMetadata = () => {
+      setAudioDuration(Math.floor(audio.duration) || 30);
+    };
+    audio.addEventListener("timeupdate", handleTimeUpdate);
+    audio.addEventListener("loadedmetadata", handleLoadedMetadata);
+    return () => {
+      audio.removeEventListener("timeupdate", handleTimeUpdate);
+      audio.removeEventListener("loadedmetadata", handleLoadedMetadata);
+    };
+  }, [trimStart, trimWindow, customAudioUrl]);
+
+  // Update body classes based on step & theme
+  useEffect(() => {
+    const body = document.body;
+    body.classList.remove(
+      "dark-room",
+      "pastel-stripes",
+      ...THEMES.map((t) => t.id)
+    );
+    if (currentStep === 2) {
+      body.classList.add("dark-room");
+    } else if (currentStep === 3) {
+      body.classList.add("pastel-stripes");
+    } else {
+      body.classList.add(currentTheme);
     }
   }, [currentStep, currentTheme]);
 
-  // Confetti Canvas management
+  // Confetti Setup
   useEffect(() => {
     const canvas = confettiCanvasRef.current;
     if (!canvas) return;
@@ -355,22 +555,36 @@ export default function Home() {
     resize();
     window.addEventListener("resize", resize);
 
+    const drawConfettiParticle = (ctx, p) => {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate((p.rot * Math.PI) / 180);
+      if (p.glyph) {
+        ctx.font = p.isInitial ? "bold 13px sans-serif" : "13px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = p.color;
+        ctx.fillText(p.glyph, 0, 0);
+      } else {
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      }
+      ctx.restore();
+    };
+
     const render = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       confettiParticles.current.forEach((p) => {
         p.x += p.vx;
         p.y += p.vy;
         p.rot += p.vRot;
+
         if (p.continuous && p.y > canvas.height + 10) {
           p.y = -10;
           p.x = Math.random() * canvas.width;
         }
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate((p.rot * Math.PI) / 180);
-        ctx.fillStyle = p.color;
-        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-        ctx.restore();
+
+        drawConfettiParticle(ctx, p);
       });
 
       confettiParticles.current = confettiParticles.current.filter(
@@ -392,10 +606,24 @@ export default function Home() {
   }, []);
 
   const launchConfetti = useCallback((count = 75, continuous = false) => {
+    if (studioConfig.confettiIntensity === "off") return;
+    const mult =
+      studioConfig.confettiIntensity === "gentle"
+        ? 0.45
+        : studioConfig.confettiIntensity === "party"
+        ? 1.7
+        : 1;
+    const finalCount = Math.max(4, Math.round(count * mult));
     const canvas = confettiCanvasRef.current;
     if (!canvas) return;
+    const maxCap = typeof window !== "undefined" && window.innerWidth < 640 ? 45 : 85;
+    const cappedCount = Math.min(finalCount, maxCap);
     const colors = ["#f7a8b8", "#ffd166", "#b8e0d2", "#d5c2f0", "#ff8fa3", "#90dbf4"];
-    for (let i = 0; i < count; i++) {
+    const initial = (recipientName || "A").trim().charAt(0).toUpperCase() || "A";
+    const glyphs = ["🎂", "💖", "✨", initial];
+    for (let i = 0; i < cappedCount; i++) {
+      const useGlyph = Math.random() < 0.25;
+      const glyph = useGlyph ? glyphs[Math.floor(Math.random() * glyphs.length)] : null;
       confettiParticles.current.push({
         x: Math.random() * canvas.width,
         y: continuous ? -Math.random() * canvas.height : Math.random() * canvas.height * 0.4 - 40,
@@ -406,6 +634,8 @@ export default function Home() {
         vy: Math.random() * 2.5 + 1.6,
         rot: Math.random() * 360,
         vRot: (Math.random() - 0.5) * 7,
+        glyph,
+        isInitial: glyph === initial,
         continuous
       });
     }
@@ -425,8 +655,16 @@ export default function Home() {
           ctx.save();
           ctx.translate(p.x, p.y);
           ctx.rotate((p.rot * Math.PI) / 180);
-          ctx.fillStyle = p.color;
-          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          if (p.glyph) {
+            ctx.font = p.isInitial ? "bold 13px sans-serif" : "13px sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillStyle = p.color;
+            ctx.fillText(p.glyph, 0, 0);
+          } else {
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          }
           ctx.restore();
         });
 
@@ -442,7 +680,7 @@ export default function Home() {
       };
       animFrameRef.current = requestAnimationFrame(render);
     }
-  }, []);
+  }, [recipientName, studioConfig.confettiIntensity]);
 
   const toggleMusic = () => {
     if (customAudioUrl && customAudioRef.current) {
@@ -461,7 +699,6 @@ export default function Home() {
     setIsPlayingMusic(playing);
   };
 
-  // Handle Local Music Upload
   const handleAudioUpload = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -473,7 +710,6 @@ export default function Home() {
     setIsPlayingMusic(false);
   };
 
-  // Instagram-style audio preview handler
   const handleToggleAudioPreview = () => {
     if (!customAudioRef.current) return;
     if (isAudioPreviewing) {
@@ -485,25 +721,61 @@ export default function Home() {
     }
   };
 
+  const activeSlideFlow = useMemo(() => {
+    const order = Array.isArray(studioConfig.slideOrder) ? studioConfig.slideOrder : [1, 2, 3, 4, 5, 6, 7, 8];
+    const filtered = order.filter(
+      (id) => studioConfig.enabledSlides?.[id] !== false && !(id === 6 && skipMemoriesSlide)
+    );
+    return filtered.length > 0 ? filtered : [1, 8];
+  }, [studioConfig.slideOrder, studioConfig.enabledSlides, skipMemoriesSlide]);
 
-  const goToStep = useCallback((step) => {
-    setCurrentStep(step);
-    if (step === 3) {
-      launchConfetti(60, false);
-    } else if (step === 8) {
-      confettiParticles.current = [];
-      launchConfetti(70, true);
-    } else {
-      confettiParticles.current = confettiParticles.current.filter((p) => !p.continuous);
+  const getNextStep = useCallback(
+    (step) => {
+      const idx = activeSlideFlow.indexOf(step);
+      if (idx >= 0 && idx < activeSlideFlow.length - 1) return activeSlideFlow[idx + 1];
+      return activeSlideFlow[activeSlideFlow.length - 1] || 8;
+    },
+    [activeSlideFlow]
+  );
+
+  const getPrevStep = useCallback(
+    (step) => {
+      const idx = activeSlideFlow.indexOf(step);
+      if (idx > 0) return activeSlideFlow[idx - 1];
+      return activeSlideFlow[0] || 1;
+    },
+    [activeSlideFlow]
+  );
+
+  const goToStep = useCallback((step, immediate = false) => {
+    const applyStep = () => {
+      setCurrentStep(step);
+      setIsScreenExiting(false);
+      if (step === 3) {
+        launchConfetti(60, false);
+      } else if (step === 8) {
+        confettiParticles.current = [];
+        launchConfetti(70, true);
+      } else {
+        confettiParticles.current = confettiParticles.current.filter((p) => !p.continuous);
+      }
+    };
+
+    if (immediate) {
+      applyStep();
+      return;
     }
+
+    setIsScreenExiting(true);
+    setTimeout(applyStep, 260);
   }, [launchConfetti]);
 
-  // Screen 1: Envelope Click
   const handleOpenEnvelope = () => {
     if (envelopeOpened) return;
     setEnvelopeOpened(true);
     try {
       if (musicBoxRef.current) {
+        musicBoxRef.current.playPaperRustle();
         musicBoxRef.current.playSparkleChime();
         if (!isPlayingMusic) {
           musicBoxRef.current.start();
@@ -514,52 +786,78 @@ export default function Home() {
       console.warn("Audio start error:", err);
     }
     setTimeout(() => {
-      goToStep(2);
+      goToStep(getNextStep(1));
     }, 700);
   };
 
-  // Screen 2: Turn on lights
   const handleTurnOnLights = () => {
+    if (bulbLit) return;
     setBulbLit(true);
     if (musicBoxRef.current) musicBoxRef.current.playSparkleChime();
     setTimeout(() => {
       setLightsFlooding(true);
-    }, 180);
+    }, 450);
     setTimeout(() => {
-      goToStep(3);
+      goToStep(getNextStep(2), true);
       setTimeout(() => {
         setLightsFlooding(false);
-      }, 450);
-    }, 820);
+      }, 120);
+    }, 1150);
   };
 
-  // All 3 candles blown check
   const allCandlesBlown = candlesBlown.every(Boolean);
 
-  // Handle Blowing Out Individual Candle
   const handleBlowCandle = (index) => {
     if (candlesBlown[index]) return;
-    setCandlesBlown((prev) => {
-      const next = [...prev];
-      next[index] = true;
-      return next;
-    });
-    if (musicBoxRef.current) {
-      musicBoxRef.current.playSparkleChime();
+    const next = [...candlesBlown];
+    next[index] = true;
+    setCandlesBlown(next);
+    if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(15);
+    if (musicBoxRef.current) musicBoxRef.current.playSparkleChime();
+
+    if (next.every(Boolean)) {
+      setTimeout(() => {
+        setKnifeRevealed(true);
+        if (musicBoxRef.current) musicBoxRef.current.playSparkleChime();
+      }, 420);
     }
   };
 
-  // Screen 4: Cake Slicing
-  const completeCakeSlice = useCallback(() => {
-    if (cakeSliced) return;
-    setCakeSliced(true);
-    setSliceProgress(1);
+  const handleBlowAllCandles = () => {
+    setCandlesBlown([true, true, true]);
+    if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate([15, 25, 15]);
     if (musicBoxRef.current) musicBoxRef.current.playSparkleChime();
-    launchConfetti(95, false);
-  }, [cakeSliced, launchConfetti]);
+    setTimeout(() => {
+      setKnifeRevealed(true);
+      if (musicBoxRef.current) musicBoxRef.current.playSparkleChime();
+    }, 420);
+  };
+
+  const completeCakeSlice = useCallback(() => {
+    if (cakeSliced || isKnifeCutting) return;
+    setIsKnifeCutting(true);
+    setSliceProgress(0.25);
+    if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(25);
+    if (musicBoxRef.current) musicBoxRef.current.playSliceSound();
+
+    setTimeout(() => setSliceProgress(0.55), 500);
+    setTimeout(() => {
+      setSliceProgress(0.85);
+      if (musicBoxRef.current) musicBoxRef.current.playSliceSound();
+    }, 980);
+
+    setTimeout(() => {
+      setCakeSliced(true);
+      setIsKnifeCutting(false);
+      setSliceProgress(1);
+      if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate([20, 35, 20]);
+      if (musicBoxRef.current) musicBoxRef.current.playSparkleChime();
+      launchConfetti(55, false);
+    }, 1650);
+  }, [cakeSliced, isKnifeCutting, launchConfetti]);
 
   const onCakePointerDown = (e) => {
-    if (!allCandlesBlown || cakeSliced) return;
+    if (!allCandlesBlown || cakeSliced || isKnifeCutting) return;
     isSwipingCakeRef.current = true;
     const clientY = e.touches ? e.touches[0].clientY : e.clientY;
     swipeStartYRef.current = clientY;
@@ -567,31 +865,71 @@ export default function Home() {
   };
 
   const onCakePointerMove = (e) => {
-    if (!allCandlesBlown || !isSwipingCakeRef.current || cakeSliced) return;
+    if (!allCandlesBlown || !isSwipingCakeRef.current || cakeSliced || isKnifeCutting) return;
     const clientY = e.touches ? e.touches[0].clientY : e.clientY;
     const deltaY = clientY - swipeStartYRef.current;
     const progress = Math.max(0.1, Math.min(1, deltaY / 130));
     setSliceProgress(progress);
 
-    if (progress >= 0.75) {
+    if (progress >= 0.7) {
       isSwipingCakeRef.current = false;
       completeCakeSlice();
     }
   };
 
   const onCakePointerUp = (e) => {
-    if (!allCandlesBlown || !isSwipingCakeRef.current || cakeSliced) return;
+    if (!allCandlesBlown || !isSwipingCakeRef.current || cakeSliced || isKnifeCutting) return;
     isSwipingCakeRef.current = false;
     const clientY = e.changedTouches ? e.changedTouches[0].clientY : e.clientY;
-    if (Math.abs(clientY - swipeStartYRef.current) < 14 || sliceProgress > 0.45) {
+    if (Math.abs(clientY - swipeStartYRef.current) < 14 || sliceProgress > 0.4) {
       completeCakeSlice();
     } else {
       setSliceProgress(0);
     }
   };
 
+  // Keyboard Navigation (Esc closes Lightbox/Admin; ArrowLeft/ArrowRight moves slides when idle)
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      const tag = (e.target?.tagName || "").toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select") return;
+      if (e.key === "Escape") {
+        if (zoomedPolaroid !== null) setZoomedPolaroid(null);
+        else if (isAdminOpen) setIsAdminOpen(false);
+        return;
+      }
+      if (isAdminOpen || zoomedPolaroid !== null) return;
+      if (e.key === "ArrowRight") {
+        const next = getNextStep(currentStep);
+        if (next !== currentStep) goToStep(next);
+      } else if (e.key === "ArrowLeft") {
+        const prev = getPrevStep(currentStep);
+        if (prev !== currentStep) goToStep(prev);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [currentStep, isAdminOpen, zoomedPolaroid, getNextStep, getPrevStep, goToStep]);
 
-  // Screen 5: Make a wish
+  // Shake Phone to Burst Confetti (Mobile Accelerometer)
+  useEffect(() => {
+    if (!studioConfig.shakeConfetti) return;
+    let lastShake = 0;
+    const onMotion = (e) => {
+      const acc = e.accelerationIncludingGravity;
+      if (!acc) return;
+      const force = Math.abs(acc.x || 0) + Math.abs(acc.y || 0) + Math.abs(acc.z || 0);
+      const now = Date.now();
+      if (force > 34 && now - lastShake > 1600) {
+        lastShake = now;
+        musicBoxRef.current?.playSparkleChime();
+        launchConfetti(32, false);
+      }
+    };
+    window.addEventListener("devicemotion", onMotion);
+    return () => window.removeEventListener("devicemotion", onMotion);
+  }, [launchConfetti, studioConfig.shakeConfetti]);
+
   const handleMakeWish = useCallback(() => {
     if (!wishMade) {
       setWishMade(true);
@@ -610,68 +948,264 @@ export default function Home() {
       setWishStars(stars);
 
       setTimeout(() => {
-        goToStep(6);
+        goToStep(getNextStep(5));
       }, 2300);
     } else {
-      goToStep(6);
+      goToStep(getNextStep(5));
     }
-  }, [wishMade, goToStep]);
+  }, [wishMade, goToStep, getNextStep]);
 
-  // Screen 8: Replay
   const handleReplay = () => {
     setCakeSliced(false);
     setCandlesBlown([false, false, false]);
     setWishMade(false);
     setEnvelopeOpened(false);
     setBulbLit(false);
+    setIsKnifeCutting(false);
+    setKnifeRevealed(false);
     setWishStars([]);
+    setSliceProgress(0);
+    setZoomedPolaroid(null);
+    confettiParticles.current = [];
     goToStep(1);
   };
 
-
-  // Save Admin Form Changes
   const handleApplyAdminChanges = () => {
-    const rName = inputRecipient.trim() || "Aarav";
-    const sName = inputSender.trim() || "Riya";
-    const bDate = inputDate.trim() || "28 September";
-    setRecipientName(rName);
-    setSenderName(sName);
-    setBirthdayDate(bDate);
-
-    if (inputLetter.trim()) {
-      setLetterContent(inputLetter.trim().split(/\n\s*\n/).filter(Boolean));
+    setRecipientName(inputRecipient.trim() || "Aarav");
+    setSenderName(inputSender.trim() || "Riya");
+    setBirthdayDate(inputDate.trim() || "28 September");
+    setGiftVoucherText(inputGiftVoucher.trim() || "1 Free Coffee Date & Movie Night ☕🎬");
+    setCountdownTarget(inputCountdown);
+    setCountdownUnlocked(false);
+    setCakeTopperText(inputCakeTopper.trim());
+    const cleanedPin = inputAdminPin.replace(/\D/g, "").slice(0, 4);
+    setAdminPin(cleanedPin);
+    setInputAdminPin(cleanedPin);
+    const paragraphs = inputLetter
+      .split(/\n\s*\n/)
+      .map((p) => p.trim())
+      .filter(Boolean);
+    if (paragraphs.length > 0) {
+      setLetterContent(paragraphs);
     }
   };
 
-  const shareableLink = getShareUrl();
+  const buildSnapshot = () => ({
+    recipientName: inputRecipient.trim() || recipientName,
+    senderName: inputSender.trim() || senderName,
+    birthdayDate: inputDate.trim() || birthdayDate,
+    currentTheme,
+    selectedMelody,
+    selectedTeddyImg,
+    selectedFinaleTeddyImg,
+    giftVoucherText: inputGiftVoucher.trim() || giftVoucherText,
+    countdownTarget: inputCountdown,
+    adminPin: inputAdminPin.replace(/\D/g, "").slice(0, 4),
+    cakeFlavor,
+    cakeTopperText: inputCakeTopper.trim(),
+    fontMood,
+    skipMemoriesSlide,
+    customShareHost,
+    letterContent: inputLetter.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean),
+    polaroidPhotos: polaroidPhotos.map((p) => ({
+      ...p,
+      customSrc: p.customSrc && !String(p.customSrc).startsWith("blob:") ? p.customSrc : null
+    }))
+  });
 
-  // Copy Link
+  const applySnapshot = (d) => {
+    if (d.recipientName) { setRecipientName(d.recipientName); setInputRecipient(d.recipientName); }
+    if (d.senderName) { setSenderName(d.senderName); setInputSender(d.senderName); }
+    if (d.birthdayDate) { setBirthdayDate(d.birthdayDate); setInputDate(d.birthdayDate); }
+    if (d.currentTheme) setCurrentTheme(d.currentTheme);
+    if (d.selectedMelody) setSelectedMelody(d.selectedMelody);
+    if (d.selectedTeddyImg) setSelectedTeddyImg(d.selectedTeddyImg);
+    if (d.selectedFinaleTeddyImg) setSelectedFinaleTeddyImg(d.selectedFinaleTeddyImg);
+    if (d.giftVoucherText) { setGiftVoucherText(d.giftVoucherText); setInputGiftVoucher(d.giftVoucherText); }
+    if (d.countdownTarget !== undefined) { setCountdownTarget(d.countdownTarget); setInputCountdown(d.countdownTarget); }
+    if (d.adminPin !== undefined) { setAdminPin(d.adminPin); setInputAdminPin(d.adminPin); }
+    if (d.cakeFlavor) setCakeFlavor(d.cakeFlavor);
+    if (d.cakeTopperText !== undefined) { setCakeTopperText(d.cakeTopperText); setInputCakeTopper(d.cakeTopperText); }
+    if (d.fontMood) setFontMood(d.fontMood);
+    if (d.skipMemoriesSlide !== undefined) setSkipMemoriesSlide(Boolean(d.skipMemoriesSlide));
+    if (d.customShareHost !== undefined) setCustomShareHost(d.customShareHost);
+    if (Array.isArray(d.letterContent) && d.letterContent.length > 0) {
+      setLetterContent(d.letterContent);
+      setInputLetter(d.letterContent.join("\n\n"));
+    }
+    if (Array.isArray(d.polaroidPhotos) && d.polaroidPhotos.length >= 2) {
+      setPolaroidPhotos(
+        d.polaroidPhotos.map((p) => ({
+          ...p,
+          customSrc: p.customSrc && !String(p.customSrc).startsWith("blob:") ? p.customSrc : null,
+          cropPos: p.cropPos || "center"
+        }))
+      );
+    }
+  };
+
+  const handleSaveProfile = (profileName) => {
+    const cleanName = (profileName || "").trim() || `${inputRecipient || "Wish"} Profile`;
+    const newId = `prof_${Date.now()}`;
+    const next = [...profiles, { id: newId, name: cleanName, data: buildSnapshot() }];
+    setProfiles(next);
+    setActiveProfileId(newId);
+    try {
+      localStorage.setItem("birthday_wish_profiles_v1", JSON.stringify(next));
+    } catch {}
+  };
+
+  const handleSwitchProfile = (id) => {
+    setActiveProfileId(id);
+    const found = profiles.find((p) => p.id === id);
+    if (found?.data) applySnapshot(found.data);
+  };
+
+  const handleDeleteProfile = (id) => {
+    const next = profiles.filter((p) => p.id !== id);
+    setProfiles(next);
+    if (activeProfileId === id) setActiveProfileId("current");
+    try {
+      localStorage.setItem("birthday_wish_profiles_v1", JSON.stringify(next));
+    } catch {}
+  };
+
+  const handleExportProjectJson = () => {
+    const data = buildSnapshot();
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.download = `dilse-wish-${(data.recipientName || "gift").toLowerCase().replace(/\s+/g, "-")}.json`;
+    link.href = url;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleImportProjectJson = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || "{}"));
+        applySnapshot(parsed);
+      } catch {
+        console.warn("Invalid JSON backup file");
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  };
+
+  const handleEnterGuestPreview = () => {
+    handleApplyAdminChanges();
+    setIsAdminOpen(false);
+    setIsGuestPreview(true);
+    handleReplay();
+  };
+
+  const handleResetDraft = () => {
+    try {
+      localStorage.removeItem("birthday_wish_draft_v1");
+    } catch {}
+    setRecipientName("Aarav");
+    setInputRecipient("Aarav");
+    setSenderName("Riya");
+    setInputSender("Riya");
+    setBirthdayDate("28 September");
+    setInputDate("28 September");
+    setCurrentTheme("theme-pastel-pink");
+    setSelectedMelody("classic");
+    setSelectedTeddyImg("/teddy-gift1.webp");
+    setSelectedFinaleTeddyImg("/ballon teady1.webp");
+    setLetterContent(DEFAULT_LETTER);
+    setInputLetter(DEFAULT_LETTER.join("\n\n"));
+    setGiftVoucherText("1 Free Coffee Date & Movie Night ☕🎬");
+    setInputGiftVoucher("1 Free Coffee Date & Movie Night ☕🎬");
+    setCountdownTarget("");
+    setInputCountdown("");
+    setCountdownUnlocked(false);
+    setAdminPin("");
+    setInputAdminPin("");
+    setCakeFlavor("strawberry");
+    setCakeTopperText("");
+    setInputCakeTopper("");
+    setFontMood("serif");
+    setSkipMemoriesSlide(false);
+    setPolaroidPhotos([
+      { customSrc: null, caption: "that sunny picnic", bg: "#fdf2d6", rot: "-rotate-3", cropPos: "center" },
+      { customSrc: null, caption: "counting stars", bg: "#221e38", rot: "rotate-3", cropPos: "center" },
+      { customSrc: null, caption: "the great baking disaster", bg: "#fceae8", rot: "-rotate-2", cropPos: "center" },
+      { customSrc: null, caption: "top of the world", bg: "#f5e1f7", rot: "rotate-2", cropPos: "center" }
+    ]);
+  };
+
+  const shareableLink = getShareUrl();
+  const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(shareableLink)}&bgcolor=ffffff&color=38282e&margin=2`;
+
+  const formattedInviteMsg = useMemo(() => {
+    const tpl =
+      inviteTone === "custom" && customInviteMsg.trim()
+        ? customInviteMsg
+        : INVITE_MESSAGE_TEMPLATES.find((t) => t.id === inviteTone)?.text ||
+          INVITE_MESSAGE_TEMPLATES[0].text;
+    const replaced = tpl
+      .replace(/\{name\}/gi, recipientName)
+      .replace(/\{sender\}/gi, senderName)
+      .replace(/\{link\}/gi, shareableLink)
+      .replace(/\{qr\}/gi, qrCodeUrl);
+    return replaced.includes(shareableLink) ? replaced : `${replaced}\n${shareableLink}`;
+  }, [inviteTone, customInviteMsg, recipientName, senderName, shareableLink, qrCodeUrl]);
+
   const handleCopyLink = () => {
-    if (typeof navigator !== "undefined" && navigator.clipboard) {
+    if (navigator.clipboard) {
       navigator.clipboard.writeText(shareableLink);
       setCopiedLink(true);
       setTimeout(() => setCopiedLink(false), 2000);
     }
   };
 
-
-  // WhatsApp Share
   const handleShareWhatsApp = () => {
-    const msg = `🎉 Hey ${recipientName}! A special birthday surprise has been created just for you with love from ${senderName}. Open it here: ${shareableLink}`;
-    const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
+    const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(formattedInviteMsg)}`;
     window.open(url, "_blank");
   };
 
-  // QR Code Image URL (using high reliability qrserver api)
-  const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(shareableLink)}&bgcolor=ffffff&color=38282e&margin=2`;
+  const fontMoodClass = FONT_MOODS.find((f) => f.id === fontMood)?.cssClass || "";
+  const activeWishFontColor =
+    STUDIO_FONT_COLORS.find((c) => c.id === studioFontColor)?.ink || "";
+  const applyWishInk =
+    studioFontColor !== "plum" &&
+    currentStep !== 2 &&
+    currentTheme !== "theme-midnight-starlight";
 
   return (
     <div className="relative flex flex-col items-center justify-between min-h-[100dvh] overflow-x-hidden">
+      {/* Hidden Custom Audio Player */}
+      {customAudioUrl && (
+        <audio ref={customAudioRef} src={customAudioUrl} preload="auto" />
+      )}
+
       {/* Light Flood Overlay */}
       <div className={`light-flood fixed inset-0 z-50 ${lightsFlooding ? "flooding" : ""}`} />
 
+      {/* Full-Screen Warm Ambient Bulb Spotlight Wash (Slide 2) */}
+      {currentStep === 2 && (
+        <div
+          className={`fixed inset-0 pointer-events-none transition-opacity duration-700 z-10 ${
+            bulbLit ? "opacity-100" : "opacity-0"
+          }`}
+          style={{
+            background:
+              "radial-gradient(circle at 38% 18%, rgba(254, 240, 138, 0.34) 0%, rgba(251, 191, 36, 0.14) 28%, rgba(251, 191, 36, 0) 62%)"
+          }}
+        />
+      )}
+
       {/* Confetti Canvas */}
       <canvas ref={confettiCanvasRef} className="fixed inset-0 pointer-events-none z-40" />
+
+      {/* Global Magic Cursor Sparkle Canvas */}
+      {studioConfig.cursorSparkles && <CursorSparkles />}
 
       {/* Finale Floating Balloons */}
       {currentStep === 8 && (
@@ -701,77 +1235,35 @@ export default function Home() {
       {/* FULL SCREEN PANORAMIC NIGHT SKY FOR SLIDE 2 */}
       {currentStep === 2 && (
         <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-          {/* Drifting Clouds across the full screen width */}
           <div className="absolute top-6 right-[-2%] sm:right-[5%] w-60 sm:w-88 opacity-60 animate-night-cloud-1 drop-shadow-md">
-            <Image
-              src="/cloud1.webp"
-              alt="Night Cloud"
-              width={350}
-              height={210}
-              className="w-full h-auto select-none brightness-90 contrast-125"
-              priority
-            />
+            <Image src="/cloud1.webp" alt="Night Cloud" width={350} height={210} className="w-full h-auto select-none brightness-90 contrast-125" priority />
           </div>
-
           <div className="absolute top-2 left-[-4%] sm:left-[2%] w-64 sm:w-96 opacity-45 animate-night-cloud-2">
-            <Image
-              src="/cloud1.webp"
-              alt="Night Cloud"
-              width={380}
-              height={230}
-              className="w-full h-auto select-none brightness-75 opacity-80"
-              priority
-            />
+            <Image src="/cloud1.webp" alt="Night Cloud" width={380} height={230} className="w-full h-auto select-none brightness-75 opacity-80" priority />
           </div>
-
           <div className="absolute top-[38%] left-[-6%] sm:left-[1%] w-56 sm:w-80 opacity-35 animate-night-cloud-1">
-            <Image
-              src="/cloud1.webp"
-              alt="Night Cloud"
-              width={320}
-              height={190}
-              className="w-full h-auto select-none brightness-75"
-            />
+            <Image src="/cloud1.webp" alt="Night Cloud" width={320} height={190} className="w-full h-auto select-none brightness-75" />
           </div>
-
           <div className="absolute bottom-8 right-[-3%] sm:right-[3%] w-68 sm:w-96 opacity-40 animate-night-cloud-2">
-            <Image
-              src="/cloud1.webp"
-              alt="Night Cloud"
-              width={380}
-              height={230}
-              className="w-full h-auto select-none brightness-75"
-            />
+            <Image src="/cloud1.webp" alt="Night Cloud" width={400} height={240} className="w-full h-auto select-none brightness-75 opacity-80" />
+          </div>
+          <div className="hidden sm:block absolute bottom-4 left-[18%] w-56 opacity-30 animate-night-cloud-1">
+            <Image src="/cloud1.webp" alt="Night Cloud" width={350} height={210} className="w-full h-auto select-none brightness-75" />
           </div>
 
-          <div className="absolute bottom-4 left-[-2%] sm:left-[6%] w-60 sm:w-88 opacity-35 animate-night-cloud-1">
-            <Image
-              src="/cloud1.webp"
-              alt="Night Cloud"
-              width={350}
-              height={210}
-              className="w-full h-auto select-none brightness-75"
-            />
-          </div>
-
-          {/* Big Watercolor Stars across the full screen */}
           <div className="absolute top-[14%] left-[5%] sm:left-[10%] w-9 h-9 animate-star-twinkle-real drop-shadow-[0_0_12px_rgba(253,224,71,0.65)]">
             <Image src="/yellow-star1.webp" alt="Yellow Star" width={42} height={42} className="w-full h-auto select-none" />
           </div>
-
           <div className="absolute top-[20%] right-[6%] sm:right-[12%] w-8 h-8 animate-star-twinkle-real drop-shadow-[0_0_10px_rgba(147,197,253,0.6)]" style={{ animationDelay: "1.4s" }}>
             <Image src="/blue-star1.webp" alt="Blue Star" width={38} height={38} className="w-full h-auto select-none" />
           </div>
-
           <div className="absolute bottom-[24%] left-[6%] sm:left-[14%] w-8 h-8 animate-star-twinkle-real drop-shadow-[0_0_10px_rgba(253,224,71,0.55)]" style={{ animationDelay: "2.2s" }}>
             <Image src="/yellow-star1.webp" alt="Yellow Star" width={36} height={36} className="w-full h-auto select-none" />
           </div>
-
           <div className="absolute bottom-[20%] right-[6%] sm:right-[14%] w-8 h-8 animate-star-twinkle-real drop-shadow-[0_0_10px_rgba(147,197,253,0.55)]" style={{ animationDelay: "1.8s" }}>
             <Image src="/blue-star1.webp" alt="Blue Star" width={36} height={36} className="w-full h-auto select-none" />
           </div>
 
-          {/* Constellation of Twinkling Diamond Stars across entire monitor */}
           {[
             { top: "6%", left: "6%", size: "text-xs", delay: "0.2s" },
             { top: "12%", left: "20%", size: "text-sm", delay: "1.1s" },
@@ -780,20 +1272,13 @@ export default function Home() {
             { top: "5%", right: "14%", size: "text-xs", delay: "1.9s" },
             { top: "25%", left: "4%", size: "text-sm", delay: "0.4s" },
             { top: "34%", left: "16%", size: "text-xs", delay: "1.7s" },
-            { top: "28%", right: "22%", size: "text-sm", delay: "2.2s" },
-            { top: "32%", right: "5%", size: "text-xs", delay: "0.9s" },
-            { top: "50%", left: "6%", size: "text-xs", delay: "1.3s" },
-            { top: "58%", left: "22%", size: "text-sm", delay: "2.0s" },
-            { top: "52%", right: "18%", size: "text-xs", delay: "0.6s" },
-            { top: "48%", right: "4%", size: "text-sm", delay: "1.5s" },
-            { top: "72%", left: "4%", size: "text-xs", delay: "2.3s" },
-            { top: "68%", left: "26%", size: "text-sm", delay: "0.8s" },
-            { top: "75%", right: "24%", size: "text-xs", delay: "1.2s" },
-            { top: "65%", right: "6%", size: "text-sm", delay: "2.7s" },
-            { top: "88%", left: "10%", size: "text-xs", delay: "0.3s" },
-            { top: "84%", left: "36%", size: "text-sm", delay: "1.6s" },
-            { top: "86%", right: "34%", size: "text-xs", delay: "2.5s" },
-            { top: "90%", right: "10%", size: "text-xs", delay: "1.0s" }
+            { top: "30%", right: "5%", size: "text-sm", delay: "0.9s" },
+            { top: "45%", right: "18%", size: "text-xs", delay: "2.1s" },
+            { top: "55%", left: "8%", size: "text-xs", delay: "1.3s" },
+            { top: "62%", right: "8%", size: "text-sm", delay: "0.5s" },
+            { top: "78%", left: "25%", size: "text-xs", delay: "2.8s" },
+            { top: "85%", right: "22%", size: "text-sm", delay: "1.6s" },
+            { top: "88%", left: "48%", size: "text-xs", delay: "0.8s" }
           ].map((star, idx) => (
             <span
               key={idx}
@@ -811,25 +1296,87 @@ export default function Home() {
         </div>
       )}
 
+      {/* FULL SCREEN ROOM FLOOR BACKDROP FOR SLIDE 3 */}
+      {currentStep === 3 && (
+        <div className="fixed bottom-0 inset-x-0 h-[20vh] min-h-[110px] max-h-[160px] bg-gradient-to-b from-[#fcd3ca] via-[#fbc5ba] to-[#f9b5a8] border-t-[3px] border-white shadow-[0_-3px_14px_rgba(235,160,170,0.22)] pointer-events-none z-0">
+          <div className="absolute inset-x-1/4 top-0 h-full bg-radial from-white/35 via-white/10 to-transparent pointer-events-none" />
+        </div>
+      )}
+
+      {/* FULL SCREEN DREAMY WISH ATMOSPHERE FOR SLIDE 5 */}
+      {currentStep === 5 && (
+        <div
+          className={`fixed inset-0 pointer-events-none z-0 overflow-hidden animate-backdrop-fade transition-opacity duration-300 ${
+            isScreenExiting ? "opacity-0" : "opacity-100"
+          }`}
+          style={{
+            background: "var(--theme-wish-bg, radial-gradient(ellipse at 70% 42%, #fffbeb 0%, #fff0f5 38%, #fce7f3 70%, #f3e8ff 100%))"
+          }}
+        >
+          <div className="absolute top-12 -left-10 w-44 sm:w-64 opacity-75 animate-float-slow">
+            <Image src="/cloud1.webp" alt="Cloud" width={240} height={140} className="w-full h-auto select-none" priority />
+          </div>
+          <div className="absolute bottom-6 -right-10 w-48 sm:w-72 opacity-75 animate-float-slow" style={{ animationDelay: "1.4s" }}>
+            <Image src="/cloud1.webp" alt="Cloud" width={260} height={150} className="w-full h-auto select-none" priority />
+          </div>
+          <div className="hidden sm:block absolute bottom-12 left-[6%] w-40 opacity-50 animate-float-gentle" style={{ animationDelay: "0.7s" }}>
+            <Image src="/cloud1.webp" alt="Cloud" width={180} height={110} className="w-full h-auto select-none" />
+          </div>
+
+          <div className="absolute top-20 right-[4%] sm:right-[7%] w-16 sm:w-20 opacity-80 animate-balloon-drift">
+            <Image src="/ballon1.webp" alt="Balloon" width={90} height={140} className="w-full h-auto drop-shadow-md select-none" />
+          </div>
+          <div className="hidden md:block absolute bottom-20 left-[3%] w-14 opacity-70 animate-balloon-drift" style={{ animationDelay: "1.6s" }}>
+            <Image src="/ballon1.webp" alt="Balloon" width={80} height={120} className="w-full h-auto drop-shadow-md select-none" />
+          </div>
+
+          <div className="absolute top-[16%] left-[18%] w-9 h-9 animate-twinkle drop-shadow-sm">
+            <Image src="/yellow-star1.webp" alt="Yellow Star" width={36} height={36} className="w-full h-auto select-none" />
+          </div>
+          <div className="absolute top-[24%] right-[24%] w-7 h-7 animate-twinkle opacity-85" style={{ animationDelay: "0.9s" }}>
+            <Image src="/blue-star1.webp" alt="Blue Star" width={30} height={30} className="w-full h-auto select-none" />
+          </div>
+          <div className="absolute bottom-[22%] left-[38%] w-8 h-8 animate-float-gentle opacity-85" style={{ animationDelay: "0.5s" }}>
+            <Image src="/heart1.webp" alt="Heart" width={32} height={32} className="w-full h-auto select-none" />
+          </div>
+          <div className="absolute bottom-[16%] right-[32%] w-8 h-8 animate-twinkle opacity-85" style={{ animationDelay: "1.3s" }}>
+            <Image src="/yellow-star1.webp" alt="Star" width={32} height={32} className="w-full h-auto select-none" />
+          </div>
+
+          {[
+            { top: "14%", left: "42%", delay: "0s" },
+            { top: "30%", left: "8%", delay: "0.7s" },
+            { top: "44%", right: "14%", delay: "1.2s" },
+            { top: "72%", left: "16%", delay: "0.4s" },
+            { top: "78%", right: "12%", delay: "1.6s" },
+            { top: "18%", right: "38%", delay: "1.9s" }
+          ].map((star, idx) => (
+            <span
+              key={idx}
+              className="absolute text-amber-400/75 text-sm sm:text-base animate-twinkle select-none"
+              style={{ top: star.top, left: star.left, right: star.right, animationDelay: star.delay }}
+            >
+              ✦
+            </span>
+          ))}
+        </div>
+      )}
+
       {/* Ambient Clouds, Stars & Hearts */}
-      {currentStep !== 2 && (
+      {currentStep !== 2 && currentStep !== 3 && currentStep !== 5 && (
         <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden transition-opacity duration-700">
           <div className="absolute top-10 -left-6 w-36 sm:w-48 opacity-80 animate-float-slow">
             <Image src="/cloud1.webp" alt="Cloud" width={180} height={110} className="w-full h-auto select-none" priority />
           </div>
-
           <div className="absolute bottom-8 -right-8 w-44 sm:w-56 opacity-80 animate-float-slow" style={{ animationDelay: "1.5s" }}>
             <Image src="/cloud1.webp" alt="Cloud" width={220} height={130} className="w-full h-auto select-none" priority />
           </div>
-
           <div className="absolute top-16 right-6 w-11 h-11 animate-float-gentle drop-shadow-sm">
             <Image src="/yellow-star1.webp" alt="Star" width={48} height={48} className="w-full h-auto select-none" />
           </div>
-
           <div className="absolute bottom-20 left-6 w-10 h-10 animate-float-gentle opacity-90" style={{ animationDelay: "0.9s" }}>
             <Image src="/heart1.webp" alt="Heart" width={40} height={40} className="w-full h-auto select-none" />
           </div>
-
           <div className="absolute top-36 left-8 w-7 h-7 opacity-85 animate-twinkle">
             <Image src="/blue-star1.webp" alt="Blue Star" width={32} height={32} className="w-full h-auto select-none" />
           </div>
@@ -840,40 +1387,84 @@ export default function Home() {
       )}
 
       {/* HEADER NAV */}
-      <header className={`w-full ${currentStep === 3 ? "max-w-5xl" : "max-w-md"} px-4 pt-4 pb-2 flex items-center justify-between z-30 relative transition-all duration-300`}>
+      <header className={`w-full ${currentStep === 3 || currentStep === 5 ? "max-w-6xl 2xl:max-w-7xl" : "max-w-md"} px-4 pt-4 pb-2 flex items-center justify-between z-30 relative transition-all duration-300`}>
         <div className="flex items-center gap-1.5" aria-label="Surprise progress">
-          {[1, 2, 3, 4, 5, 6, 7].map((dotIndex) => {
-            const activeDot = Math.min(currentStep, 7);
-            const isDark = currentStep === 2;
-            let dotClasses = "h-1.5 rounded-full transition-all duration-300 cursor-pointer ";
-            if (dotIndex === activeDot) {
-              dotClasses += isDark ? "w-6 bg-[#f6cf76]" : "w-6 bg-[#e56b81]";
-            } else if (dotIndex < activeDot) {
-              dotClasses += isDark ? "w-1.5 bg-[#f6cf76]/50" : "w-1.5 bg-[#e56b81]/50";
-            } else {
-              dotClasses += isDark ? "w-1.5 bg-white/25" : "w-1.5 bg-[#d9c3c9]";
-            }
-            return (
-              <button
-                key={dotIndex}
-                aria-label={`Step ${dotIndex}`}
-                onClick={() => dotIndex < currentStep && goToStep(dotIndex)}
-                className={dotClasses}
-              />
-            );
-          })}
+          {studioConfig.showProgressBar && (
+            <>
+              {[1, 2, 3, 4, 5, 6, 7].map((dotIndex) => {
+                const activeDot = Math.min(currentStep, 7);
+                const isDark = currentStep === 2;
+                let dotClasses = "h-1.5 rounded-full transition-all duration-300 cursor-default ";
+                if (dotIndex === activeDot) {
+                  dotClasses += isDark ? "w-6 bg-[#f6cf76]" : "w-6 bg-[#e56b81]";
+                } else if (dotIndex < activeDot) {
+                  dotClasses += isDark ? "w-1.5 bg-[#f6cf76]/50" : "w-1.5 bg-[#e56b81]/50";
+                } else {
+                  dotClasses += isDark ? "w-1.5 bg-white/25" : "w-1.5 bg-[#d9c3c9]";
+                }
+                return <span key={dotIndex} aria-label={`Step ${dotIndex}`} className={dotClasses} />;
+              })}
+              <span
+                className={`hidden sm:inline-block ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide ${
+                  currentStep === 2
+                    ? "bg-white/10 text-amber-200 border border-amber-300/30"
+                    : "bg-white/80 text-[#7c676e] border border-pink-200/70"
+                }`}
+              >
+                {SLIDE_LIST[currentStep - 1]?.icon} {currentStep}/8
+              </span>
+            </>
+          )}
         </div>
 
+        {(currentStep === 3 || currentStep === 5) && (
+          <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/85 border border-pink-200/70 shadow-xs text-[11px] font-medium text-[#7c676e] backdrop-blur-xs select-none">
+            <span className="text-[#e56b81]">♥</span>
+            <span>Made with DilSeCraft · preview</span>
+          </div>
+        )}
+
         <div className="flex items-center gap-2">
-          {/* Admin Control Sidebar Trigger */}
-          <button
-            onClick={() => setIsAdminOpen(true)}
-            title="Open Admin Control Panel"
-            className="px-2.5 py-1 rounded-full text-[11px] font-bold flex items-center gap-1.5 transition-all bg-white/90 hover:bg-white text-[#d9526b] border border-pink-300/80 shadow-md backdrop-blur-sm cursor-pointer hover:scale-105 active:scale-95"
-          >
-            <span className="text-sm">⚙️</span>
-            <span>Admin</span>
-          </button>
+          {!isSharedGiftView && !isGuestPreview && (
+            <button
+              onClick={() => {
+                if (adminPin && adminPin.length === 4) {
+                  setPinAttempt("");
+                  setPinError(false);
+                  setIsPinPromptOpen(true);
+                } else {
+                  setIsAdminOpen(true);
+                }
+              }}
+              title="Open Admin Control Panel"
+              className="px-2.5 py-1 rounded-full text-[11px] font-bold flex items-center gap-1.5 transition-all bg-white/90 hover:bg-white text-[#d9526b] border border-pink-300/80 shadow-md backdrop-blur-sm cursor-pointer hover:scale-105 active:scale-95"
+            >
+              <span className="text-sm">{adminPin && adminPin.length === 4 ? "🔒" : "⚙️"}</span>
+              <span>Admin</span>
+            </button>
+          )}
+
+          {studioConfig.showAmbientBtn && (
+            <button
+              onClick={() => {
+                const order = ["none", "rain", "fire"];
+                const next = order[(order.indexOf(ambientMode) + 1) % order.length];
+                setAmbientMode(next);
+                musicBoxRef.current?.setAmbientMode(next);
+              }}
+              title="Toggle Cozy Ambient Soundscape (Rain / Fireplace)"
+              className={`px-2 py-1 rounded-full text-[11px] font-semibold flex items-center gap-1 transition-all border shadow-sm backdrop-blur-sm cursor-pointer ${
+                ambientMode === "none"
+                  ? "bg-white/75 hover:bg-white text-[#7c676e] border-pink-200/70"
+                  : "bg-amber-50 text-amber-900 border-amber-300"
+              }`}
+            >
+              <span>{ambientMode === "rain" ? "🌧️" : ambientMode === "fire" ? "🔥" : "🎧"}</span>
+              <span className="hidden sm:inline">
+                {ambientMode === "rain" ? "Rain" : ambientMode === "fire" ? "Cozy" : "Ambience"}
+              </span>
+            </button>
+          )}
 
           <button
             onClick={toggleMusic}
@@ -881,18 +1472,9 @@ export default function Home() {
             className="px-2.5 py-1 rounded-full text-[11px] font-semibold flex items-center gap-1.5 transition-all bg-white/85 hover:bg-white text-[#574147] border border-pink-200/80 shadow-sm backdrop-blur-sm cursor-pointer"
           >
             <span className="flex items-end gap-[2px] h-3">
-              <span
-                className="w-[2px] bg-[#e56b81] rounded-full h-1.5"
-                style={{ animation: isPlayingMusic ? "eqBar 0.7s ease-in-out 0s infinite" : "none" }}
-              />
-              <span
-                className="w-[2px] bg-[#e56b81] rounded-full h-2.5"
-                style={{ animation: isPlayingMusic ? "eqBar 0.7s ease-in-out 0.2s infinite" : "none" }}
-              />
-              <span
-                className="w-[2px] bg-[#e56b81] rounded-full h-1"
-                style={{ animation: isPlayingMusic ? "eqBar 0.7s ease-in-out 0.4s infinite" : "none" }}
-              />
+              <span className="w-[2px] bg-[#e56b81] rounded-full h-1.5" style={{ animation: isPlayingMusic ? "eqBar 0.7s ease-in-out 0s infinite" : "none" }} />
+              <span className="w-[2px] bg-[#e56b81] rounded-full h-2.5" style={{ animation: isPlayingMusic ? "eqBar 0.7s ease-in-out 0.2s infinite" : "none" }} />
+              <span className="w-[2px] bg-[#e56b81] rounded-full h-1" style={{ animation: isPlayingMusic ? "eqBar 0.7s ease-in-out 0.4s infinite" : "none" }} />
             </span>
             <span>{isPlayingMusic ? "Playing" : "♪ Music"}</span>
             {isPlayingMusic ? (
@@ -913,1118 +1495,339 @@ export default function Home() {
       </header>
 
       {/* MAIN CONTENT AREA */}
-      <main className="w-full max-w-md flex-1 flex flex-col items-center justify-center px-5 pb-8 pt-2 z-20 relative">
-
-        {/* SCREEN 1: ENVELOPE */}
-        {currentStep === 1 && (
-          <section className="screen-section active visible flex-col items-center text-center w-full">
-            <p className="font-serif-display italic text-[#e56b81] text-lg tracking-wide mb-1">
-              a little something <span className="not-italic text-amber-400">✦</span>
-            </p>
-            <h1 className="font-serif-display text-[38px] sm:text-[42px] leading-[1.08] font-semibold text-[#38282e] mb-2.5">
-              There&apos;s<br />
-              something <span className="italic text-[#e56b81]">for you.</span>
-            </h1>
-            <p className="text-xs sm:text-sm text-[#7c676e] max-w-[260px] mb-7">
-              A tiny birthday surprise, made just for you.
-            </p>
-
-            <div
-              onClick={handleOpenEnvelope}
-              className={`relative w-[280px] sm:w-[320px] mb-8 cursor-pointer group animate-float-gentle transition-transform duration-500 ${
-                envelopeOpened ? "scale-105" : "hover:scale-[1.03]"
-              }`}
-              title="Tap to open envelope"
-            >
-              <Image
-                src="/latter1.webp"
-                alt="Birthday Surprise Envelope"
-                width={360}
-                height={260}
-                priority
-                className="w-full h-auto drop-shadow-[0_18px_32px_rgba(148,96,110,0.22)] select-none"
-              />
-              <div className="absolute bottom-5 inset-x-0 text-center">
-                <span className="font-serif-display italic text-sm text-[#e56b81] bg-white/80 px-3 py-1 rounded-full shadow-sm backdrop-blur-xs border border-pink-100">
-                  For {recipientName} ✨
-                </span>
-              </div>
-            </div>
-
-            <button onClick={handleOpenEnvelope} className="btn-pill-pink px-6 py-3.5 text-sm sm:text-base font-semibold flex items-center gap-3 cursor-pointer">
-              <span className="w-6 h-6 rounded-full bg-white/25 flex items-center justify-center text-xs shadow-inner">♥</span>
-              <span>Open your surprise ✨</span>
-            </button>
-          </section>
+      <main
+        onTouchStart={(e) => {
+          if (isAdminOpen || zoomedPolaroid !== null || currentStep === 4 || currentStep === 8) return;
+          const t = e.touches?.[0];
+          if (t) touchNavStartRef.current = { x: t.clientX, y: t.clientY };
+        }}
+        onTouchEnd={(e) => {
+          const start = touchNavStartRef.current;
+          touchNavStartRef.current = null;
+          if (!start || isAdminOpen || zoomedPolaroid !== null || currentStep === 4 || currentStep === 8) return;
+          const t = e.changedTouches?.[0];
+          if (!t) return;
+          const dx = t.clientX - start.x;
+          const dy = t.clientY - start.y;
+          if (Math.abs(dx) > 72 && Math.abs(dy) < 48) {
+            if (dx < 0) {
+              const next = getNextStep(currentStep);
+              if (next !== currentStep) goToStep(next);
+            } else {
+              const prev = getPrevStep(currentStep);
+              if (prev !== currentStep) goToStep(prev);
+            }
+          }
+        }}
+        className={[
+          "w-full",
+          currentStep === 3 || currentStep === 5 ? "max-w-6xl 2xl:max-w-7xl" : "max-w-md",
+          "flex-1 flex flex-col items-center justify-center px-4 sm:px-6 pb-6 pt-1 z-20 relative transition-all duration-300",
+          fontMoodClass,
+          applyWishInk ? "wish-custom-ink" : ""
+        ]
+          .filter(Boolean)
+          .join(" ")}
+        style={applyWishInk && activeWishFontColor ? { "--wish-ink": activeWishFontColor } : undefined}
+      >
+        {countdownTarget && !countdownUnlocked && nowTimestamp > 0 && new Date(countdownTarget).getTime() > nowTimestamp && !isAdminOpen ? (
+          <CountdownGate
+            targetIso={countdownTarget}
+            recipientName={recipientName}
+            onUnlock={() => setCountdownUnlocked(true)}
+          />
+        ) : (
+          <>
+            {currentStep === 1 && (
+          <Screen1Envelope
+            recipientName={recipientName}
+            senderName={senderName}
+            birthdayDate={birthdayDate}
+            envelopeOpened={envelopeOpened}
+            studioConfig={studioConfig}
+            onOpenEnvelope={handleOpenEnvelope}
+            isExiting={isScreenExiting}
+          />
         )}
 
-        {/* SCREEN 2: DARK ROOM */}
         {currentStep === 2 && (
-          <section className="screen-section active visible flex-col items-center justify-between text-center w-full min-h-[76dvh] relative py-4 z-10">
-            {/* Hanging Bulb / Lamp */}
-            <div className="absolute -top-6 left-4 sm:left-6 animate-sway z-20">
-              <svg className="w-16 h-36 overflow-visible" viewBox="0 0 64 150" fill="none">
-                <line x1="32" y1="0" x2="32" y2="88" stroke="#6f6a82" strokeWidth="2.5" />
-                <rect x="24" y="86" width="16" height="14" rx="3" fill="#4f4a63" />
-                <rect x="26" y="100" width="12" height="5" rx="2" fill="#3a364a" />
-                <circle cx="32" cy="122" r="34" fill="#ffe699" opacity={bulbLit ? 0.95 : 0} className="transition-opacity duration-300" />
-                <path d="M26 105H38C44 110 47 116 47 123C47 131.5 40.3 138 32 138C23.7 138 17 131.5 17 123C17 116 20 110 26 105Z" fill={bulbLit ? "#fff3b0" : "#363247"} stroke="#5c5673" strokeWidth="1.5" />
-                <path d="M29 105V119L32 116L35 119V105" stroke={bulbLit ? "#f59e0b" : "#7d7696"} strokeWidth="1.3" strokeLinecap="round" />
-              </svg>
-            </div>
-
-            {/* Sleeping Moon with Breathing Moonlight Halo */}
-            <div className="absolute -top-2 right-2 sm:right-4 w-28 sm:w-34 animate-float-slow z-20">
-              <div className="absolute inset-0 bg-amber-300/30 blur-2xl rounded-full scale-125 animate-moon-halo pointer-events-none" />
-              <Image
-                src="/moon1.webp"
-                alt="Sleeping Moon"
-                width={140}
-                height={140}
-                className="w-full h-auto drop-shadow-[0_12px_24px_rgba(246,198,103,0.35)] select-none relative z-10"
-              />
-            </div>
-
-            {/* Central Narrative */}
-            <div className="my-auto pt-16 pb-8 px-2 z-10">
-              <p className="font-serif-display italic text-[#f6cf76] text-2xl mb-2 tracking-wide">
-                Shhh...
-              </p>
-              <h2 className="font-serif-display text-[36px] sm:text-[40px] leading-[1.12] font-semibold text-white mb-3">
-                The room is<br />waiting for you.
-              </h2>
-              <p className="text-xs sm:text-sm text-[#a69eb8] mb-8">
-                Someone left the lights off on purpose.
-              </p>
-
-              <button onClick={handleTurnOnLights} className="btn-glass-gold px-7 py-3.5 text-sm sm:text-base font-semibold inline-flex items-center gap-2 cursor-pointer shadow-lg hover:scale-105 active:scale-95 transition-all">
-                <span>Turn on the lights</span>
-                <span>✨</span>
-              </button>
-            </div>
-
-            {/* Sleepy Teddy with Gentle Breathing Animation */}
-            <div className="self-start -ml-2 mt-2 w-32 sm:w-36 animate-sleep-breath relative z-10">
-              <div className="absolute -top-4 right-2 flex flex-col items-center pointer-events-none select-none text-amber-200/80 font-serif italic text-xs animate-float-gentle">
-                <span className="text-[10px] opacity-70">z</span>
-                <span className="text-xs opacity-90 -mt-1">z</span>
-                <span className="text-sm opacity-100 -mt-1">Z</span>
-              </div>
-              <Image
-                src="/teady-sleep1.webp"
-                alt="Sleepy Teddy"
-                width={150}
-                height={150}
-                className="w-full h-auto drop-shadow-[0_10px_20px_rgba(0,0,0,0.4)] select-none"
-              />
-            </div>
-          </section>
+          <Screen2DarkRoom
+            recipientName={recipientName}
+            bulbLit={bulbLit}
+            studioConfig={studioConfig}
+            onTurnOnLights={handleTurnOnLights}
+            isExiting={isScreenExiting}
+          />
         )}
 
-        {/* SCREEN 3: BIRTHDAY REVEAL */}
         {currentStep === 3 && (
-          <section className="screen-section active visible flex-col items-center text-center w-full relative pt-6 pb-2">
-            <div className="w-full -mt-7 mb-2 overflow-hidden px-1">
-              <Image
-                src="/decorate-wall1.webp"
-                alt="Party Garland"
-                width={420}
-                height={90}
-                className="w-full h-auto drop-shadow-sm select-none"
-              />
-            </div>
-
-            <p className="font-serif-display italic text-[#e56b81] text-base sm:text-lg mb-0.5">
-              Look who&apos;s having a birthday...
-            </p>
-            <h2 className="font-serif-display text-[36px] sm:text-[40px] leading-[1.05] font-semibold text-[#38282e]">
-              Happy Birthday,
-            </h2>
-            <div className="font-script text-[52px] sm:text-[58px] leading-[1.05] text-[#e56b81] mb-3 drop-shadow-sm">
-              <span>{recipientName}</span> <span className="text-2xl align-middle">✨</span>
-            </div>
-
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/85 border border-pink-200/70 shadow-sm text-xs sm:text-sm font-medium text-[#5c454c] mb-5">
-              <span>🗓️</span>
-              <span>{birthdayDate}</span>
-            </div>
-
-            <button onClick={() => goToStep(4)} className="btn-pill-pink px-7 py-3 text-sm sm:text-base font-semibold inline-flex items-center gap-2 mb-4 cursor-pointer">
-              <span>There&apos;s more</span>
-              <span>🎀</span>
-            </button>
-
-            <div className="w-full max-w-[340px] mx-auto flex items-end justify-center gap-2 mt-2">
-              <div className="w-32 sm:w-36 animate-float-slow">
-                <Image
-                  src={selectedTeddyImg}
-                  alt="Teddy with Gift"
-                  width={160}
-                  height={220}
-                  className="w-full h-auto drop-shadow-md select-none"
-                />
-              </div>
-              <div className="w-32 sm:w-36 animate-float-slow" style={{ animationDelay: "1s" }}>
-                <Image
-                  src="/teddy-dby-bomb1.webp"
-                  alt="Bunny with Confetti Popper"
-                  width={160}
-                  height={220}
-                  className="w-full h-auto drop-shadow-md select-none"
-                />
-              </div>
-            </div>
-          </section>
+          <Screen3PartyRoom
+            recipientName={recipientName}
+            birthdayDate={birthdayDate}
+            selectedTeddyImg={selectedTeddyImg}
+            beatTick={beatTick}
+            studioConfig={studioConfig}
+            onGiftPop={() => launchConfetti(35, false)}
+            onBalloonPop={() => {
+              musicBoxRef.current?.playPopSound();
+              launchConfetti(18, false);
+            }}
+            onSaveSelfieToPolaroid={handleSaveSelfieToPolaroid}
+            onNext={() => goToStep(getNextStep(3))}
+            isExiting={isScreenExiting}
+          />
         )}
 
-        {/* SCREEN 4: CAKE CUTTING WITH 3 INTERACTIVE CANDLES */}
         {currentStep === 4 && (
-          <section className="screen-section active visible flex-col items-center text-center w-full">
-            <p className="font-serif-display italic text-[#e56b81] text-lg mb-0.5">
-              Cake time
-            </p>
-            <h2 className="font-serif-display text-[34px] sm:text-[38px] leading-[1.1] font-semibold text-[#38282e] mb-1.5">
-              {cakeSliced
-                ? "First slice made! 🎂"
-                : !allCandlesBlown
-                ? "Blow out the 3 candles! 🕯️"
-                : "Now cut your birthday cake! 🔪"}
-            </h2>
-            <p className="text-xs sm:text-sm text-[#7c676e] mb-4">
-              {cakeSliced
-                ? "The first slice is always the sweetest."
-                : !allCandlesBlown
-                ? "Tap each candle flame to blow it out before cutting."
-                : "All candles are blown! Swipe down to slice the cake."}
-            </p>
-
-            {/* Candle Blow-Out Progress Indicator */}
-            {!cakeSliced && (
-              <div className="flex items-center gap-2 mb-3 bg-white/80 px-3.5 py-1.5 rounded-full border border-pink-200/80 shadow-xs">
-                <span className="text-xs font-semibold text-[#5c454c]">Candles:</span>
-                {[0, 1, 2].map((idx) => (
-                  <span
-                    key={idx}
-                    className={`w-3 h-3 rounded-full transition-all ${
-                      candlesBlown[idx] ? "bg-gray-300" : "bg-amber-400 shadow-[0_0_8px_#f59e0b] animate-pulse"
-                    }`}
-                  />
-                ))}
-                <span className="text-[11px] font-bold text-[#e56b81] ml-1">
-                  {candlesBlown.filter(Boolean).length}/3 blown
-                </span>
-              </div>
-            )}
-
-            {/* Interactive Custom Layered Cake Stage */}
-            <div
-              onMouseDown={onCakePointerDown}
-              onMouseMove={onCakePointerMove}
-              onMouseUp={onCakePointerUp}
-              onTouchStart={onCakePointerDown}
-              onTouchMove={onCakePointerMove}
-              onTouchEnd={onCakePointerUp}
-              className={`relative w-[320px] h-[370px] flex items-center justify-center select-none mb-4 ${
-                allCandlesBlown && !cakeSliced ? "touch-none cursor-ns-resize" : ""
-              }`}
-            >
-              <div className={`relative w-full h-full flex items-center justify-center ${cakeSliced ? "cake-is-cut" : ""}`}>
-                
-                {/* 3 Interactive Candles Anchored Directly on Top of Tier 1 */}
-                {!cakeSliced && (
-                  <div
-                    className="absolute left-1/2 -translate-x-1/2 flex items-end justify-center gap-6 z-40 pointer-events-auto"
-                    style={{ bottom: "248px" }}
-                  >
-                    {[
-                      { idx: 0, color: "from-pink-300 via-rose-300 to-pink-400", h: "h-10", w: "w-3.5", label: "Left Candle" },
-                      { idx: 1, color: "from-amber-300 via-yellow-300 to-amber-400", h: "h-12", w: "w-4", label: "Center Candle" },
-                      { idx: 2, color: "from-purple-300 via-indigo-300 to-purple-400", h: "h-10", w: "w-3.5", label: "Right Candle" }
-                    ].map((c) => (
-                      <div
-                        key={c.idx}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleBlowCandle(c.idx);
-                        }}
-                        className="flex flex-col items-center cursor-pointer group p-1 -m-1"
-                        title="Click to blow out candle"
-                      >
-                        {/* Flame or Extinguished Smoke */}
-                        {!candlesBlown[c.idx] ? (
-                          <div className="relative mb-0.5 candle-flame-active group-hover:scale-125 transition-transform">
-                            <div className="w-5 h-7 rounded-full bg-gradient-to-t from-orange-500 via-amber-300 to-yellow-100 shadow-[0_0_16px_#f59e0b] border border-amber-200" />
-                            <div className="absolute bottom-1 left-1/2 -translate-x-1/2 w-2 h-3.5 rounded-full bg-white opacity-95" />
-                          </div>
-                        ) : (
-                          <div className="w-5 h-7 flex flex-col items-center justify-end mb-0.5 candle-smoke">
-                            <span className="text-gray-400 font-bold text-xs animate-bounce">💨</span>
-                          </div>
-                        )}
-
-                        {/* Candle Wick */}
-                        <div className="w-[2px] h-1.5 bg-neutral-700 rounded-full" />
-
-                        {/* Candle Wax Stick with Candy Stripes */}
-                        <div
-                          className={`${c.w} ${c.h} rounded-t-sm bg-gradient-to-b ${c.color} shadow-sm border border-black/10 relative overflow-hidden`}
-                        >
-                          <div className="absolute inset-0 opacity-40 bg-[repeating-linear-gradient(45deg,#ffffff,#ffffff_4px,transparent_4px,transparent_8px)]" />
-                        </div>
-
-                        {/* Cream Base / Wax Drop embedded into the cake surface */}
-                        <div className="w-4 h-1.5 rounded-full bg-white shadow-xs border border-pink-100 -mt-0.5 z-10" />
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                {/* Cake Left Split Half (Custom 3D Tiered Pastel Cake) */}
-                <div
-                  className="cake-split-left absolute inset-0 flex items-center justify-center overflow-hidden"
-                  style={{ clipPath: "polygon(0 0, 50% 0, 50% 100%, 0 100%)" }}
-                >
-                  <div className="w-[280px] h-[280px] relative flex flex-col items-center justify-end pb-3">
-                    <div className="w-[150px] h-[64px] rounded-t-2xl cake-tier-gradient border border-pink-200 relative flex items-start justify-center overflow-hidden">
-                      <div className="w-full flex justify-around">
-                        <span className="w-5 h-4 bg-white rounded-b-full shadow-xs" />
-                        <span className="w-6 h-6 bg-white rounded-b-full shadow-xs" />
-                        <span className="w-5 h-4 bg-white rounded-b-full shadow-xs" />
-                      </div>
-                      <span className="absolute bottom-2 text-xs">🍓 🌸 🍓</span>
-                    </div>
-
-                    <div className="w-[210px] h-[75px] rounded-t-2xl cake-tier-gradient border border-pink-200 relative flex items-start justify-center overflow-hidden -mt-1">
-                      <div className="w-full flex justify-around">
-                        <span className="w-6 h-5 bg-white rounded-b-full shadow-xs" />
-                        <span className="w-7 h-7 bg-white rounded-b-full shadow-xs" />
-                        <span className="w-6 h-5 bg-white rounded-b-full shadow-xs" />
-                        <span className="w-7 h-7 bg-white rounded-b-full shadow-xs" />
-                      </div>
-                      <span className="absolute bottom-2 text-xs">✨ 💖 ✨ 💖 ✨</span>
-                    </div>
-
-                    <div className="w-[265px] h-[85px] rounded-t-3xl cake-tier-gradient border border-pink-200 relative flex items-start justify-center overflow-hidden -mt-1">
-                      <div className="w-full flex justify-around">
-                        <span className="w-7 h-6 bg-white rounded-b-full shadow-xs" />
-                        <span className="w-8 h-8 bg-white rounded-b-full shadow-xs" />
-                        <span className="w-7 h-6 bg-white rounded-b-full shadow-xs" />
-                        <span className="w-8 h-8 bg-white rounded-b-full shadow-xs" />
-                        <span className="w-7 h-6 bg-white rounded-b-full shadow-xs" />
-                      </div>
-                      <span className="absolute bottom-3 text-sm">🍓 🍓 🍓 🍓 🍓</span>
-                    </div>
-
-                    <div className="w-[285px] h-[16px] bg-gradient-to-r from-[#fae8ee] via-white to-[#fae8ee] rounded-full border border-pink-200 shadow-md -mt-1" />
-                  </div>
-                </div>
-
-                {/* Cake Right Split Half */}
-                <div
-                  className="cake-split-right absolute inset-0 flex items-center justify-center overflow-hidden"
-                  style={{ clipPath: "polygon(50% 0, 100% 0, 100% 100%, 50% 100%)" }}
-                >
-                  <div className="w-[280px] h-[280px] relative flex flex-col items-center justify-end pb-3">
-                    <div className="w-[150px] h-[64px] rounded-t-2xl cake-tier-gradient border border-pink-200 relative flex items-start justify-center overflow-hidden">
-                      <div className="w-full flex justify-around">
-                        <span className="w-5 h-4 bg-white rounded-b-full shadow-xs" />
-                        <span className="w-6 h-6 bg-white rounded-b-full shadow-xs" />
-                        <span className="w-5 h-4 bg-white rounded-b-full shadow-xs" />
-                      </div>
-                      <span className="absolute bottom-2 text-xs">🍓 🌸 🍓</span>
-                    </div>
-
-                    <div className="w-[210px] h-[75px] rounded-t-2xl cake-tier-gradient border border-pink-200 relative flex items-start justify-center overflow-hidden -mt-1">
-                      <div className="w-full flex justify-around">
-                        <span className="w-6 h-5 bg-white rounded-b-full shadow-xs" />
-                        <span className="w-7 h-7 bg-white rounded-b-full shadow-xs" />
-                        <span className="w-6 h-5 bg-white rounded-b-full shadow-xs" />
-                        <span className="w-7 h-7 bg-white rounded-b-full shadow-xs" />
-                      </div>
-                      <span className="absolute bottom-2 text-xs">✨ 💖 ✨ 💖 ✨</span>
-                    </div>
-
-                    <div className="w-[265px] h-[85px] rounded-t-3xl cake-tier-gradient border border-pink-200 relative flex items-start justify-center overflow-hidden -mt-1">
-                      <div className="w-full flex justify-around">
-                        <span className="w-7 h-6 bg-white rounded-b-full shadow-xs" />
-                        <span className="w-8 h-8 bg-white rounded-b-full shadow-xs" />
-                        <span className="w-7 h-6 bg-white rounded-b-full shadow-xs" />
-                        <span className="w-8 h-8 bg-white rounded-b-full shadow-xs" />
-                        <span className="w-7 h-6 bg-white rounded-b-full shadow-xs" />
-                      </div>
-                      <span className="absolute bottom-3 text-sm">🍓 🍓 🍓 🍓 🍓</span>
-                    </div>
-
-                    <div className="w-[285px] h-[16px] bg-gradient-to-r from-[#fae8ee] via-white to-[#fae8ee] rounded-full border border-pink-200 shadow-md -mt-1" />
-                  </div>
-                </div>
-
-                {/* Slicing Track & Knife Follower */}
-                {allCandlesBlown && !cakeSliced && (
-                  <>
-                    <div className="absolute top-10 bottom-10 left-1/2 -translate-x-1/2 w-[2px] border-l-2 border-dashed border-[#e56b81]/80 pointer-events-none">
-                      <span className="absolute -top-1 -left-[5px] w-3 h-3 rounded-full bg-[#e56b81] shadow-sm animate-ping opacity-60"></span>
-                    </div>
-
-                    {sliceProgress > 0 && (
-                      <div
-                        className="absolute top-10 left-1/2 -translate-x-1/2 w-1.5 bg-gradient-to-b from-amber-300 via-pink-400 to-[#e56b81] rounded-full shadow-[0_0_12px_#ff9ebb] transition-all"
-                        style={{ height: `${Math.max(10, sliceProgress * 250)}px` }}
-                      />
-                    )}
-
-                    <div
-                      className={`absolute left-1/2 -translate-x-1/2 pointer-events-none z-30 transition-all ${
-                        sliceProgress === 0 ? "animate-knife-prompt" : ""
-                      }`}
-                      style={{
-                        top: sliceProgress === 0 ? "20px" : `${20 + sliceProgress * 230}px`
-                      }}
-                    >
-                      <div className="relative -ml-4 flex items-center gap-1.5">
-                        <div className="knife-blade bg-white/95 px-3 py-1.5 rounded-full shadow-lg border border-pink-200 flex items-center gap-1.5 backdrop-blur-xs">
-                          <span className="text-xl">🔪</span>
-                          <span className="text-[11px] font-bold text-[#e56b81] whitespace-nowrap">
-                            {sliceProgress === 0 ? "Swipe to cut!" : "Cutting..."}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </>
-                )}
-              </div>
-            </div>
-
-            {/* Action Buttons depending on candle blowout & cut state */}
-            {!allCandlesBlown ? (
-              <button
-                onClick={() => setCandlesBlown([true, true, true])}
-                className="btn-pill-cream px-5 py-2 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer opacity-90 hover:opacity-100 shadow-sm"
-              >
-                <span>Blow out all 3 candles</span>
-                <span>💨</span>
-              </button>
-            ) : !cakeSliced ? (
-              <button
-                onClick={completeCakeSlice}
-                className="btn-pill-cream px-5 py-2 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer opacity-90 hover:opacity-100 shadow-sm"
-              >
-                <span>Tap here to cut cake directly</span>
-                <span>🎂</span>
-              </button>
-            ) : (
-              <button
-                onClick={() => goToStep(5)}
-                className="btn-pill-pink px-7 py-3.5 text-sm sm:text-base font-semibold inline-flex items-center gap-2 cursor-pointer shadow-lg animate-pulse"
-              >
-                <span>Make a wish now</span>
-                <span>✨</span>
-              </button>
-            )}
-          </section>
+          <Screen4CakeCutting
+            cakeSliced={cakeSliced}
+            isKnifeCutting={isKnifeCutting}
+            allCandlesBlown={allCandlesBlown}
+            candlesBlown={candlesBlown}
+            knifeRevealed={knifeRevealed}
+            sliceProgress={sliceProgress}
+            cakeFlavor={cakeFlavor}
+            cakeTopperText={cakeTopperText}
+            studioConfig={studioConfig}
+            isExiting={isScreenExiting}
+            onPointerDown={onCakePointerDown}
+            onPointerMove={onCakePointerMove}
+            onPointerUp={onCakePointerUp}
+            onBlowCandle={handleBlowCandle}
+            onBlowAllCandles={handleBlowAllCandles}
+            onCompleteSlice={completeCakeSlice}
+            onNext={() => goToStep(getNextStep(4))}
+          />
         )}
 
-        {/* SCREEN 5: MAKE A WISH */}
         {currentStep === 5 && (
-          <section className="screen-section active visible flex-col items-center text-center w-full relative">
-            <div className="absolute inset-0 pointer-events-none overflow-visible">
-              {wishStars.map((star) => (
-                <div
-                  key={star.id}
-                  className="absolute text-amber-400 text-xl pointer-events-none"
-                  style={{
-                    left: star.left,
-                    bottom: star.bottom,
-                    animation: `riseWishStar ${star.duration} ease-out ${star.delay} forwards`
-                  }}
-                >
-                  ✦
-                </div>
-              ))}
-            </div>
-
-            <div className="w-[200px] sm:w-[230px] mb-4 animate-float-gentle">
-              <Image
-                src="/pray-teddy1.webp"
-                alt="Teddy Making a Wish"
-                width={240}
-                height={280}
-                className="w-full h-auto drop-shadow-[0_16px_28px_rgba(148,96,110,0.2)] select-none"
-                priority
-              />
-            </div>
-
-            <h2 className="font-serif-display text-[36px] sm:text-[40px] leading-[1.12] font-semibold text-[#38282e] mb-2">
-              {wishMade ? "Your wish is on its way ✨" : "Close your eyes..."}
-            </h2>
-            <p className="text-xs sm:text-sm text-[#7c676e] mb-7 max-w-[270px]">
-              {wishMade ? "Somewhere, a tiny star just said yes." : "Make a little wish for the year ahead."}
-            </p>
-
-            <button onClick={handleMakeWish} className="btn-pill-pink px-7 py-3.5 text-sm sm:text-base font-semibold inline-flex items-center gap-2 cursor-pointer">
-              <span>{wishMade ? "See our memories" : "I made my wish"}</span>
-              <span>✨</span>
-            </button>
-          </section>
+          <Screen5MakeWish
+            recipientName={recipientName}
+            wishMade={wishMade}
+            wishStars={wishStars}
+            studioConfig={studioConfig}
+            onMakeWish={handleMakeWish}
+            isExiting={isScreenExiting}
+          />
         )}
 
-        {/* SCREEN 6: POLAROID MEMORIES */}
         {currentStep === 6 && (
-          <section className="screen-section active visible flex-col items-center text-center w-full">
-            <div className="w-16 sm:w-20 mb-2 animate-float-gentle">
-              <Image
-                src="/cemara1.webp"
-                alt="Camera"
-                width={80}
-                height={70}
-                className="w-full h-auto drop-shadow-sm select-none"
-              />
-            </div>
-
-            <h2 className="font-serif-display text-[30px] sm:text-[34px] leading-[1.12] font-semibold text-[#38282e] mb-1.5">
-              Some moments are<br />worth keeping forever.
-            </h2>
-            <p className="text-[11px] sm:text-xs text-[#7c676e] max-w-[270px] mb-5">
-              Here&apos;s to all the laughs, chaos, late-night talks and little moments.
-            </p>
-
-            <div className="relative grid grid-cols-2 gap-3.5 w-full max-w-[330px] mb-6 px-1">
-              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none drop-shadow-md">
-                <Image src="/heart1.webp" alt="Heart Sticker" width={38} height={38} className="select-none" />
-              </div>
-
-              <div className="absolute -left-2 bottom-7 z-20 pointer-events-none drop-shadow-md animate-float-gentle">
-                <Image src="/yellow-star1.webp" alt="Star Sticker" width={36} height={36} className="select-none" />
-              </div>
-
-              {/* Polaroid 1 */}
-              <div
-                className={`polaroid-card -rotate-3 ${zoomedPolaroid === 1 ? "zoomed" : ""}`}
-                onClick={() => setZoomedPolaroid(zoomedPolaroid === 1 ? null : 1)}
-              >
-                <div className="w-full aspect-square rounded bg-[#fdf2d6] overflow-hidden mb-1.5 flex items-center justify-center p-2">
-                  <Image src={selectedTeddyImg} alt="Sunny Picnic" width={120} height={120} className="w-4/5 h-auto object-contain select-none" />
-                </div>
-                <p className="font-handwriting text-base text-[#4f3b41]">that sunny picnic</p>
-              </div>
-
-              {/* Polaroid 2 */}
-              <div
-                className={`polaroid-card rotate-3 ${zoomedPolaroid === 2 ? "zoomed" : ""}`}
-                onClick={() => setZoomedPolaroid(zoomedPolaroid === 2 ? null : 2)}
-              >
-                <div className="w-full aspect-square rounded bg-[#221e38] overflow-hidden mb-1.5 flex items-center justify-center p-2">
-                  <Image src="/moon1.webp" alt="Counting Stars" width={120} height={120} className="w-4/5 h-auto object-contain select-none" />
-                </div>
-                <p className="font-handwriting text-base text-[#4f3b41]">counting stars</p>
-              </div>
-
-              {/* Polaroid 3 */}
-              <div
-                className={`polaroid-card -rotate-2 ${zoomedPolaroid === 3 ? "zoomed" : ""}`}
-                onClick={() => setZoomedPolaroid(zoomedPolaroid === 3 ? null : 3)}
-              >
-                <div className="w-full aspect-square rounded bg-[#fceae8] overflow-hidden mb-1.5 flex items-center justify-center p-2">
-                  <Image src="/cake1.webp" alt="Baking Disaster" width={120} height={120} className="w-4/5 h-auto object-contain select-none" />
-                </div>
-                <p className="font-handwriting text-base text-[#4f3b41]">the great baking disaster</p>
-              </div>
-
-              {/* Polaroid 4 */}
-              <div
-                className={`polaroid-card rotate-2 ${zoomedPolaroid === 4 ? "zoomed" : ""}`}
-                onClick={() => setZoomedPolaroid(zoomedPolaroid === 4 ? null : 4)}
-              >
-                <div className="w-full aspect-square rounded bg-[#f5e1f7] overflow-hidden mb-1.5 flex items-center justify-center p-2">
-                  <Image src={selectedFinaleTeddyImg} alt="Top of the World" width={120} height={120} className="w-4/5 h-auto object-contain select-none" />
-                </div>
-                <p className="font-handwriting text-base text-[#4f3b41]">top of the world</p>
-              </div>
-            </div>
-
-            <button onClick={() => goToStep(7)} className="btn-pill-pink px-7 py-3.5 text-sm sm:text-base font-semibold inline-flex items-center gap-2 cursor-pointer">
-              <span>Read your letter</span>
-              <span>💌</span>
-            </button>
-          </section>
+          <Screen6Memories
+            polaroidPhotos={polaroidPhotos}
+            selectedTeddyImg={selectedTeddyImg}
+            selectedFinaleTeddyImg={selectedFinaleTeddyImg}
+            zoomedPolaroid={zoomedPolaroid}
+            studioConfig={studioConfig}
+            onToggleZoom={setZoomedPolaroid}
+            onPolaroidUpload={handlePolaroidUpload}
+            onNext={() => goToStep(getNextStep(6))}
+            isExiting={isScreenExiting}
+          />
         )}
 
-        {/* SCREEN 7: PERSONAL LETTER */}
         {currentStep === 7 && (
-          <section className="screen-section active visible flex-col items-center w-full">
-            <div className="lined-paper relative w-full rounded-2xl px-6 pt-7 pb-6 mb-6 text-left border border-pink-100/80">
-              <div className="absolute -top-7 -right-4 w-24 sm:w-28 pointer-events-none drop-shadow-md">
-                <Image src="/booke1.webp" alt="Floral Bouquet" width={120} height={120} className="w-full h-auto select-none" />
-              </div>
-
-              <div className="absolute -bottom-3 -left-2 w-8 h-8 pointer-events-none drop-shadow-sm">
-                <Image src="/yellow-star1.webp" alt="Star" width={32} height={32} className="select-none" />
-              </div>
-
-              <p className="font-serif-display italic text-[#e56b81] text-base mb-0.5">
-                a letter, just for you
-              </p>
-              <h2 className="font-serif-display text-[32px] sm:text-[36px] leading-tight font-semibold text-[#38282e] mb-4">
-                For you, <span className="font-script text-[40px] sm:text-[44px] text-[#e56b81] font-normal">{recipientName}</span>
-              </h2>
-
-              <div className="space-y-3.5 text-[13px] sm:text-[14px] leading-[1.68] text-[#4c393f] max-h-[330px] overflow-y-auto soft-scroll pr-1">
-                {letterContent.map((paragraph, idx) => {
-                  if (idx === 0 && paragraph.length > 0) {
-                    const firstChar = paragraph.charAt(0);
-                    const rest = paragraph.slice(1);
-                    return (
-                      <p key={idx}>
-                        <span className="float-left font-serif-display text-[42px] leading-[0.82] pr-2 pt-1 text-[#e56b81] font-semibold">{firstChar}</span>
-                        {rest}
-                      </p>
-                    );
-                  }
-                  return (
-                    <p key={idx} className={idx === letterContent.length - 1 ? "font-medium text-[#38282e]" : ""}>
-                      {paragraph}
-                    </p>
-                  );
-                })}
-              </div>
-
-              <div className="mt-4 text-right pr-2">
-                <p className="font-serif-display italic text-sm text-[#8a7077]">with love,</p>
-                <p className="font-script text-3xl text-[#e56b81] leading-none">{senderName}</p>
-              </div>
-            </div>
-
-            <button onClick={() => goToStep(8)} className="btn-pill-pink px-7 py-3.5 text-sm sm:text-base font-semibold inline-flex items-center gap-2 cursor-pointer">
-              <span>One last thing</span>
-              <span>🎂</span>
-            </button>
-          </section>
+          <Screen7Letter
+            birthdayDate={birthdayDate}
+            recipientName={recipientName}
+            senderName={senderName}
+            letterContent={letterContent}
+            voiceNoteUrl={voiceNoteUrl}
+            studioConfig={studioConfig}
+            onVoicePlayChange={handleVoicePlayChange}
+            onNext={() => goToStep(getNextStep(7))}
+            isExiting={isScreenExiting}
+          />
         )}
 
-        {/* SCREEN 8: GRAND FINALE */}
         {currentStep === 8 && (
-          <section className="screen-section active visible flex-col items-center text-center w-full relative">
-            <div className="w-[190px] sm:w-[220px] mb-3 animate-float-slow">
-              <Image
-                src={selectedFinaleTeddyImg}
-                alt="Teddy with Balloon"
-                width={220}
-                height={260}
-                priority
-                className="w-full h-auto drop-shadow-[0_16px_30px_rgba(148,96,110,0.22)] select-none"
-              />
-            </div>
-
-            <h2 className="font-serif-display text-[38px] sm:text-[42px] leading-[1.05] font-semibold text-[#38282e]">
-              Happy Birthday,
-            </h2>
-            <div className="font-script text-[54px] sm:text-[60px] leading-[1.05] text-[#e56b81] mb-3">
-              <span>{recipientName}</span>! <span className="text-3xl align-middle">🎂</span>
-            </div>
-
-            <p className="text-xs sm:text-sm text-[#6d575e] max-w-[270px] mb-1.5">
-              May this year bring you countless little reasons to smile.
-            </p>
-            <p className="font-serif-display italic text-base text-[#8c7279] mb-7">
-              — with love, <span>{senderName}</span>
-            </p>
-
-            <button onClick={handleReplay} className="btn-pill-cream px-7 py-3.5 text-sm sm:text-base font-semibold inline-flex items-center gap-2 cursor-pointer">
-              <span>Replay the surprise</span>
-              <span className="text-base">↻</span>
-            </button>
-          </section>
+          <Screen8Finale
+            selectedFinaleTeddyImg={selectedFinaleTeddyImg}
+            selectedTeddyImg={selectedTeddyImg}
+            polaroidPhotos={polaroidPhotos}
+            recipientName={recipientName}
+            senderName={senderName}
+            birthdayDate={birthdayDate}
+            letterContent={letterContent}
+            giftVoucherText={giftVoucherText}
+            giftType={giftType}
+            studioConfig={studioConfig}
+            onReplay={handleReplay}
+            isExiting={isScreenExiting}
+          />
         )}
-
+          </>
+        )}
       </main>
 
-      {/* ========================================================================= */}
-      {/* ADMIN CONTROL SIDEBAR (Sliding Drawer with Tabs, Live Link, QR & WhatsApp) */}
-      {/* ========================================================================= */}
-      {isAdminOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/45 backdrop-blur-xs transition-opacity duration-300">
-          <div
-            className="w-full max-w-md bg-[#fffdf9] h-full shadow-2xl flex flex-col justify-between border-l border-pink-100 animate-in slide-in-from-right duration-300"
+      {/* ADMIN CONTROL SIDEBAR */}
+      <AdminStudio
+        isOpen={isAdminOpen}
+        onClose={() => setIsAdminOpen(false)}
+        currentStep={currentStep}
+        onGoToStep={(step) => goToStep(step)}
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        inputRecipient={inputRecipient}
+        setInputRecipient={setInputRecipient}
+        inputSender={inputSender}
+        setInputSender={setInputSender}
+        inputDate={inputDate}
+        setInputDate={setInputDate}
+        inputLetter={inputLetter}
+        setInputLetter={setInputLetter}
+        inputGiftVoucher={inputGiftVoucher}
+        setInputGiftVoucher={setInputGiftVoucher}
+        giftType={giftType}
+        setGiftType={setGiftType}
+        hasLocalBlobMedia={
+          polaroidPhotos.some((p) => String(p.customSrc || "").startsWith("blob:")) ||
+          Boolean(voiceNoteUrl) ||
+          Boolean(customAudioUrl)
+        }
+        inputCountdown={inputCountdown}
+        setInputCountdown={setInputCountdown}
+        voiceNoteUrl={voiceNoteUrl}
+        setVoiceNoteUrl={setVoiceNoteUrl}
+        handleAudioUpload={handleAudioUpload}
+        customAudioUrl={customAudioUrl}
+        customAudioName={customAudioName}
+        setCustomAudioUrl={setCustomAudioUrl}
+        setCustomAudioName={setCustomAudioName}
+        isAudioPreviewing={isAudioPreviewing}
+        setIsAudioPreviewing={setIsAudioPreviewing}
+        setIsPlayingMusic={setIsPlayingMusic}
+        handleToggleAudioPreview={handleToggleAudioPreview}
+        audioDuration={audioDuration}
+        setAudioDuration={setAudioDuration}
+        trimStart={trimStart}
+        setTrimStart={setTrimStart}
+        trimWindow={trimWindow}
+        setTrimWindow={setTrimWindow}
+        inviteTone={inviteTone}
+        setInviteTone={setInviteTone}
+        customInviteMsg={customInviteMsg}
+        setCustomInviteMsg={setCustomInviteMsg}
+        formattedInviteMsg={formattedInviteMsg}
+        customAudioRef={customAudioRef}
+        selectedMelody={selectedMelody}
+        setSelectedMelody={setSelectedMelody}
+        currentTheme={currentTheme}
+        setCurrentTheme={setCurrentTheme}
+        polaroidPhotos={polaroidPhotos}
+        selectedTeddyImg={selectedTeddyImg}
+        setSelectedTeddyImg={setSelectedTeddyImg}
+        selectedFinaleTeddyImg={selectedFinaleTeddyImg}
+        setSelectedFinaleTeddyImg={setSelectedFinaleTeddyImg}
+        handlePolaroidUpload={handlePolaroidUpload}
+        handlePolaroidCaption={handlePolaroidCaption}
+        handlePolaroidCrop={handlePolaroidCrop}
+        handleMovePolaroid={handleMovePolaroid}
+        resetPolaroidPhoto={resetPolaroidPhoto}
+        onAddPolaroid={handleAddPolaroid}
+        onRemovePolaroid={handleRemovePolaroid}
+        inputAdminPin={inputAdminPin}
+        setInputAdminPin={setInputAdminPin}
+        onResetDraft={handleResetDraft}
+        cakeFlavor={cakeFlavor}
+        setCakeFlavor={setCakeFlavor}
+        inputCakeTopper={inputCakeTopper}
+        setInputCakeTopper={setInputCakeTopper}
+        fontMood={fontMood}
+        setFontMood={setFontMood}
+        studioFontColor={studioFontColor}
+        setStudioFontColor={setStudioFontColor}
+        skipMemoriesSlide={skipMemoriesSlide}
+        setSkipMemoriesSlide={setSkipMemoriesSlide}
+        customShareHost={customShareHost}
+        setCustomShareHost={setCustomShareHost}
+        profiles={profiles}
+        activeProfileId={activeProfileId}
+        onSaveProfile={handleSaveProfile}
+        onSwitchProfile={handleSwitchProfile}
+        onDeleteProfile={handleDeleteProfile}
+        onExportProjectJson={handleExportProjectJson}
+        onImportProjectJson={handleImportProjectJson}
+        onEnterGuestPreview={handleEnterGuestPreview}
+        shareableLink={shareableLink}
+        handleCopyLink={handleCopyLink}
+        copiedLink={copiedLink}
+        handleShareWhatsApp={handleShareWhatsApp}
+        qrCodeUrl={qrCodeUrl}
+        studioConfig={studioConfig}
+        setStudioConfig={setStudioConfig}
+        recipientName={recipientName}
+        onApplyChanges={handleApplyAdminChanges}
+      />
+
+      {/* FLOATING EXIT GUEST PREVIEW PILL */}
+      {isGuestPreview && (
+        <button
+          type="button"
+          onClick={() => {
+            setIsGuestPreview(false);
+            setIsAdminOpen(true);
+          }}
+          className="fixed bottom-4 right-4 z-50 px-4 py-2 rounded-full bg-slate-900/90 hover:bg-slate-900 text-white text-xs font-bold shadow-xl border border-white/20 backdrop-blur-sm flex items-center gap-2 cursor-pointer transition-all hover:scale-105"
+        >
+          <span>👁️</span>
+          <span>Exit Guest Preview</span>
+        </button>
+      )}
+
+      {/* ADMIN PIN LOCK PROMPT MODAL */}
+      {isPinPromptOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-xs p-4"
+          onClick={() => setIsPinPromptOpen(false)}
+        >
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (pinAttempt === adminPin) {
+                setIsPinPromptOpen(false);
+                setIsAdminOpen(true);
+              } else {
+                setPinError(true);
+              }
+            }}
             onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-xs bg-[#fffafc] rounded-2xl border border-pink-200 shadow-2xl p-5 space-y-3 text-center"
           >
-            {/* Sidebar Header */}
-            <div className="px-5 py-4 border-b border-pink-100 flex items-center justify-between bg-white/70">
-              <div className="flex items-center gap-2">
-                <span className="text-xl">⚙️</span>
-                <div>
-                  <h3 className="font-serif-display text-xl font-bold text-[#38282e]">Admin Studio</h3>
-                  <p className="text-[11px] text-[#7c676e]">Customize, Generate Link, QR & WhatsApp</p>
-                </div>
-              </div>
+            <div className="text-2xl">🔒</div>
+            <h3 className="text-sm font-bold text-[#38282e]">Admin Studio Locked</h3>
+            <p className="text-[11px] text-[#7c676e]">Enter your 4-digit PIN to open Admin controls</p>
+            <input
+              type="password"
+              inputMode="numeric"
+              maxLength={4}
+              autoFocus
+              value={pinAttempt}
+              onChange={(e) => {
+                setPinAttempt(e.target.value.replace(/\D/g, "").slice(0, 4));
+                setPinError(false);
+              }}
+              placeholder="••••"
+              className="w-full text-center tracking-[0.6em] text-lg font-bold px-3 py-2 rounded-xl border border-pink-200 bg-white text-[#38282e] focus:outline-none focus:border-[#e56b81]"
+            />
+            {pinError && (
+              <p className="text-[11px] font-semibold text-rose-500">Incorrect PIN. Try again.</p>
+            )}
+            <div className="flex gap-2 pt-1">
               <button
-                onClick={() => setIsAdminOpen(false)}
-                className="w-8 h-8 rounded-full bg-pink-50 hover:bg-pink-100 text-[#5c454c] flex items-center justify-center font-bold text-sm cursor-pointer"
+                type="button"
+                onClick={() => setIsPinPromptOpen(false)}
+                className="flex-1 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-[#574147] text-xs font-semibold cursor-pointer"
               >
-                ✕
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="flex-1 py-2 rounded-xl bg-[#e56b81] hover:bg-[#d9526b] text-white text-xs font-semibold cursor-pointer shadow-xs"
+              >
+                Unlock
               </button>
             </div>
-
-            {/* Navigation Tabs */}
-            <div className="flex border-b border-pink-100 px-3 bg-pink-50/50 text-[11px] font-semibold overflow-x-auto">
-              <button
-                onClick={() => setActiveTab("details")}
-                className={`py-2.5 px-2.5 border-b-2 cursor-pointer transition-all whitespace-nowrap ${
-                  activeTab === "details"
-                    ? "border-[#e56b81] text-[#e56b81]"
-                    : "border-transparent text-[#7c676e] hover:text-[#38282e]"
-                }`}
-              >
-                📝 Names
-              </button>
-              <button
-                onClick={() => setActiveTab("music")}
-                className={`py-2.5 px-2.5 border-b-2 cursor-pointer transition-all whitespace-nowrap ${
-                  activeTab === "music"
-                    ? "border-[#e56b81] text-[#e56b81]"
-                    : "border-transparent text-[#7c676e] hover:text-[#38282e]"
-                }`}
-              >
-                🎵 Music Trimmer
-              </button>
-              <button
-                onClick={() => setActiveTab("theme")}
-                className={`py-2.5 px-2.5 border-b-2 cursor-pointer transition-all whitespace-nowrap ${
-                  activeTab === "theme"
-                    ? "border-[#e56b81] text-[#e56b81]"
-                    : "border-transparent text-[#7c676e] hover:text-[#38282e]"
-                }`}
-              >
-                🎨 Theme
-              </button>
-              <button
-                onClick={() => setActiveTab("media")}
-                className={`py-2.5 px-2.5 border-b-2 cursor-pointer transition-all whitespace-nowrap ${
-                  activeTab === "media"
-                    ? "border-[#e56b81] text-[#e56b81]"
-                    : "border-transparent text-[#7c676e] hover:text-[#38282e]"
-                }`}
-              >
-                🧸 Images
-              </button>
-              <button
-                onClick={() => setActiveTab("share")}
-                className={`py-2.5 px-2.5 border-b-2 cursor-pointer transition-all whitespace-nowrap ${
-                  activeTab === "share"
-                    ? "border-[#e56b81] text-[#e56b81]"
-                    : "border-transparent text-[#7c676e] hover:text-[#38282e]"
-                }`}
-              >
-                💖 Designer QR
-              </button>
-            </div>
-
-
-            {/* Tab Body (Scrollable) */}
-            <div className="flex-1 overflow-y-auto p-5 space-y-4 text-xs sm:text-sm soft-scroll">
-
-              {/* TAB 1: DETAILS */}
-              {activeTab === "details" && (
-                <div className="space-y-3.5">
-                  <div>
-                    <label className="block font-semibold text-[#5c454c] mb-1">
-                      🎂 Birthday Person Name (Kiska birthday hai)
-                    </label>
-                    <input
-                      type="text"
-                      value={inputRecipient}
-                      onChange={(e) => setInputRecipient(e.target.value)}
-                      placeholder="e.g. Aarav, Priya"
-                      className="w-full px-3.5 py-2 rounded-xl border border-pink-200 bg-white focus:outline-none focus:border-[#e56b81] font-medium"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block font-semibold text-[#5c454c] mb-1">
-                      💌 Sender Name (Dene wale ka naam)
-                    </label>
-                    <input
-                      type="text"
-                      value={inputSender}
-                      onChange={(e) => setInputSender(e.target.value)}
-                      placeholder="e.g. Riya, Rohan"
-                      className="w-full px-3.5 py-2 rounded-xl border border-pink-200 bg-white focus:outline-none focus:border-[#e56b81] font-medium"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block font-semibold text-[#5c454c] mb-1">
-                      🗓️ Birthday Date
-                    </label>
-                    <input
-                      type="text"
-                      value={inputDate}
-                      onChange={(e) => setInputDate(e.target.value)}
-                      placeholder="e.g. 28 September"
-                      className="w-full px-3.5 py-2 rounded-xl border border-pink-200 bg-white focus:outline-none focus:border-[#e56b81] font-medium"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block font-semibold text-[#5c454c] mb-1">
-                      📜 Personal Letter (Change Note)
-                    </label>
-                    <textarea
-                      rows={5}
-                      value={inputLetter}
-                      onChange={(e) => setInputLetter(e.target.value)}
-                      className="w-full px-3.5 py-2 rounded-xl border border-pink-200 bg-white focus:outline-none focus:border-[#e56b81] text-xs leading-relaxed"
-                    />
-                  </div>
-                </div>
-              )}
-
-              {/* TAB: MUSIC TRIMMER (Instagram Style) */}
-              {activeTab === "music" && (
-                <div className="space-y-4">
-                  {/* Upload from Local */}
-                  <div className="p-3.5 bg-pink-50/70 border border-pink-200 rounded-2xl">
-                    <label className="block font-bold text-[#38282e] mb-1">
-                      📁 Upload Custom Music / Song (Local File)
-                    </label>
-                    <p className="text-[11px] text-[#7c676e] mb-2.5">
-                      Apne phone/computer se koi bhi favorite birthday song ya audio select karein.
-                    </p>
-                    <input
-                      type="file"
-                      accept="audio/*"
-                      onChange={handleAudioUpload}
-                      className="block w-full text-xs text-[#5c454c] file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#e56b81] file:text-white hover:file:bg-[#d9526b] cursor-pointer"
-                    />
-                  </div>
-
-                  {/* Hidden / Active Audio Element */}
-                  {customAudioUrl && (
-                    <audio
-                      ref={customAudioRef}
-                      src={customAudioUrl}
-                      onLoadedMetadata={(e) => {
-                        const dur = Math.floor(e.currentTarget.duration) || 30;
-                        setAudioDuration(dur);
-                      }}
-                      onTimeUpdate={(e) => {
-                        if (isAudioPreviewing && e.currentTarget.currentTime >= trimStart + trimWindow) {
-                          e.currentTarget.pause();
-                          setIsAudioPreviewing(false);
-                          e.currentTarget.currentTime = trimStart;
-                        }
-                      }}
-                      onEnded={() => {
-                        setIsPlayingMusic(false);
-                        setIsAudioPreviewing(false);
-                      }}
-                    />
-                  )}
-
-                  {/* Instagram Style Trimmer Box */}
-                  {customAudioUrl ? (
-                    <div className="p-4 bg-white rounded-2xl border border-pink-200 shadow-sm space-y-3">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <p className="font-bold text-xs text-[#38282e] truncate max-w-[200px]">{customAudioName}</p>
-                          <p className="text-[10px] text-[#e56b81] font-semibold">15s Reel-style clip selected</p>
-                        </div>
-                        <button
-                          onClick={handleToggleAudioPreview}
-                          className="px-3 py-1.5 rounded-full bg-[#e56b81] text-white text-xs font-bold flex items-center gap-1 shadow-sm hover:bg-[#d9526b] cursor-pointer"
-                        >
-                          <span>{isAudioPreviewing ? "⏸ Pause" : "▶ Preview"}</span>
-                        </button>
-                      </div>
-
-                      {/* Waveform graphic bar */}
-                      <div className="flex items-center justify-between gap-[2px] h-8 px-2 bg-pink-50 rounded-xl overflow-hidden py-1">
-                        {[16, 24, 12, 28, 20, 32, 18, 26, 14, 30, 22, 28, 16, 24, 20, 32, 18, 28, 14, 26, 20, 30, 16, 24].map((h, i) => (
-                          <span
-                            key={i}
-                            className="flex-1 bg-[#e56b81]/40 rounded-full transition-all"
-                            style={{
-                              height: `${h}px`,
-                              backgroundColor:
-                                i >= Math.floor((trimStart / audioDuration) * 24) &&
-                                i <= Math.floor(((trimStart + trimWindow) / audioDuration) * 24)
-                                  ? "#e56b81"
-                                  : "rgba(229,107,129,0.3)"
-                            }}
-                          />
-                        ))}
-                      </div>
-
-                      {/* Instagram style trim slider */}
-                      <div>
-                        <div className="flex justify-between text-[11px] font-semibold text-[#5c454c] mb-1">
-                          <span>Start: {Math.floor(trimStart)}s</span>
-                          <span>Clip: {Math.floor(trimStart)}s - {Math.min(audioDuration, Math.floor(trimStart + trimWindow))}s</span>
-                          <span>End: {audioDuration}s</span>
-                        </div>
-                        <input
-                          type="range"
-                          min="0"
-                          max={Math.max(0, audioDuration - trimWindow)}
-                          step="1"
-                          value={trimStart}
-                          onChange={(e) => {
-                            const val = Number(e.target.value);
-                            setTrimStart(val);
-                            if (customAudioRef.current) {
-                              customAudioRef.current.currentTime = val;
-                            }
-                          }}
-                          className="audio-track-slider cursor-pointer"
-                        />
-                        <p className="text-[10px] text-[#7c676e] mt-1 text-center">
-                          💡 Slider ko drag karke gaane ka best part (e.g. hook / chorus) select karein!
-                        </p>
-                      </div>
-
-                      <button
-                        onClick={() => {
-                          setCustomAudioUrl(null);
-                          setCustomAudioName("");
-                          setIsAudioPreviewing(false);
-                          setIsPlayingMusic(false);
-                        }}
-                        className="text-[11px] text-red-500 hover:underline block text-center w-full pt-1"
-                      >
-                        Reset to default music box
-                      </button>
-                    </div>
-                  ) : (
-                    /* Default Melodies List */
-                    <div>
-                      <p className="text-[11px] font-semibold text-[#5c454c] mb-2">Or choose built-in Music Box melody:</p>
-                      <div className="space-y-2">
-                        {Object.keys(MELODIES).map((k) => (
-                          <div
-                            key={k}
-                            onClick={() => setSelectedMelody(k)}
-                            className={`p-2.5 rounded-xl border cursor-pointer flex items-center justify-between transition-all ${
-                              selectedMelody === k
-                                ? "border-[#e56b81] bg-pink-50/80 font-bold"
-                                : "border-pink-100 bg-white hover:bg-pink-50/30"
-                            }`}
-                          >
-                            <span className="text-xs">{MELODIES[k].name}</span>
-                            {selectedMelody === k && (
-                              <span className="text-xs text-[#e56b81]">Selected ♪</span>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* TAB 2: THEME */}
-              {activeTab === "theme" && (
-                <div className="space-y-4">
-                  <div>
-                    <label className="block font-semibold text-[#5c454c] mb-2">
-                      🎨 Choose Color Theme
-                    </label>
-                    <div className="grid grid-cols-1 gap-2">
-                      {THEMES.map((th) => (
-                        <div
-                          key={th.id}
-                          onClick={() => setCurrentTheme(th.id)}
-                          className={`p-3 rounded-xl border cursor-pointer flex items-center justify-between transition-all ${
-                            currentTheme === th.id
-                              ? "border-[#e56b81] bg-pink-50/80 shadow-sm"
-                              : "border-pink-100 bg-white hover:bg-pink-50/30"
-                          }`}
-                        >
-                          <div className="flex items-center gap-2.5">
-                            <span
-                              className="w-5 h-5 rounded-full border border-black/10 shadow-inner"
-                              style={{ backgroundColor: th.primary }}
-                            />
-                            <span className="font-semibold text-xs text-[#38282e]">{th.name}</span>
-                          </div>
-                          {currentTheme === th.id && (
-                            <span className="text-[#e56b81] text-xs font-bold">Active ✓</span>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-
-              {/* TAB 3: MEDIA (IMAGES) */}
-              {activeTab === "media" && (
-                <div className="space-y-4">
-                  <div>
-                    <label className="block font-semibold text-[#5c454c] mb-2">
-                      🧸 Choose Screen 3 Character
-                    </label>
-                    <div className="grid grid-cols-2 gap-2">
-                      {IMAGE_OPTIONS.teddy.map((img) => (
-                        <div
-                          key={img.path}
-                          onClick={() => setSelectedTeddyImg(img.path)}
-                          className={`p-2 rounded-xl border flex flex-col items-center cursor-pointer transition-all ${
-                            selectedTeddyImg === img.path
-                              ? "border-[#e56b81] bg-pink-50 shadow-sm"
-                              : "border-pink-100 bg-white"
-                          }`}
-                        >
-                          <div className="w-16 h-16 flex items-center justify-center">
-                            <Image src={img.path} alt={img.label} width={64} height={64} className="max-h-full w-auto object-contain" />
-                          </div>
-                          <span className="text-[11px] font-medium text-center mt-1 text-[#4c393f]">{img.label}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block font-semibold text-[#5c454c] mb-2">
-                      🎈 Choose Screen 8 Celebration Character
-                    </label>
-                    <div className="grid grid-cols-2 gap-2">
-                      {IMAGE_OPTIONS.teddy.map((img) => (
-                        <div
-                          key={img.path}
-                          onClick={() => setSelectedFinaleTeddyImg(img.path)}
-                          className={`p-2 rounded-xl border flex flex-col items-center cursor-pointer transition-all ${
-                            selectedFinaleTeddyImg === img.path
-                              ? "border-[#e56b81] bg-pink-50 shadow-sm"
-                              : "border-pink-100 bg-white"
-                          }`}
-                        >
-                          <div className="w-16 h-16 flex items-center justify-center">
-                            <Image src={img.path} alt={img.label} width={64} height={64} className="max-h-full w-auto object-contain" />
-                          </div>
-                          <span className="text-[11px] font-medium text-center mt-1 text-[#4c393f]">{img.label}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* TAB 4: SHAREABLE LINK, DESIGNER QR CODE & WHATSAPP */}
-              {activeTab === "share" && (
-                <div className="space-y-4">
-                  {/* Shareable Link Box */}
-                  <div>
-                    <label className="block font-semibold text-[#5c454c] mb-1">
-                      🔗 Personalized Shareable Link
-                    </label>
-                    <p className="text-[11px] text-[#7c676e] mb-2">
-                      Is link ko jise bhejenge, use aapki customized settings (naam, theme, song, letter) ke saath open hoga.
-                    </p>
-                    <div className="flex gap-1.5">
-                      <input
-                        type="text"
-                        readOnly
-                        value={shareableLink}
-                        className="flex-1 px-3 py-1.5 rounded-xl border border-pink-200 bg-pink-50/50 text-[11px] font-mono select-all truncate text-[#4c393f]"
-                      />
-                      <button
-                        onClick={handleCopyLink}
-                        className="px-3 py-1.5 bg-[#e56b81] text-white rounded-xl text-xs font-semibold cursor-pointer hover:bg-[#d9526b] transition-all shrink-0"
-                      >
-                        {copiedLink ? "Copied! ✓" : "Copy"}
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* WhatsApp Direct Share Button */}
-                  <div>
-                    <button
-                      onClick={handleShareWhatsApp}
-                      className="w-full py-2.5 px-4 bg-[#25D366] hover:bg-[#20bd5a] text-white rounded-xl font-semibold flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer text-xs sm:text-sm active:scale-95"
-                    >
-                      <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
-                        <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
-                      </svg>
-                      <span>Share on WhatsApp 📲</span>
-                    </button>
-                  </div>
-
-                  {/* Designer Aesthetic Birthday Invitation QR Card */}
-                  <div className="designer-qr-card relative p-5 rounded-3xl text-center flex flex-col items-center overflow-hidden">
-                    {/* Decorative Corner Flowers & Stickers */}
-                    <div className="absolute top-2 left-2 w-8 h-8 pointer-events-none opacity-85">
-                      <Image src="/yellow-star1.webp" alt="Star" width={32} height={32} className="w-full h-auto" />
-                    </div>
-                    <div className="absolute top-2 right-2 w-7 h-7 pointer-events-none opacity-85">
-                      <Image src="/heart1.webp" alt="Heart" width={28} height={28} className="w-full h-auto" />
-                    </div>
-
-                    <p className="font-serif-display italic text-[#e56b81] text-xs mb-0.5">
-                      special birthday invitation
-                    </p>
-                    <h4 className="font-serif-display text-xl font-bold text-[#38282e] mb-1">
-                      Surprise for {recipientName} ✨
-                    </h4>
-                    <p className="text-[10px] text-[#7c676e] max-w-[220px] mb-3">
-                      Scan with your phone camera to unwrap the birthday magic!
-                    </p>
-
-                    {/* Frame with Soft Pastel Floral Border & Center Badge */}
-                    <div className="relative p-3.5 bg-gradient-to-b from-[#fff5f7] via-white to-[#fff0f4] rounded-2xl shadow-lg border border-pink-200/90">
-                      <div className="relative w-[170px] h-[170px] bg-white rounded-xl overflow-hidden p-1.5 flex items-center justify-center">
-                        <Image
-                          src={qrCodeUrl}
-                          alt="Birthday Surprise QR Code"
-                          width={160}
-                          height={160}
-                          unoptimized
-                          className="rounded-lg select-none"
-                        />
-                        {/* Center Heart Emblem inside QR */}
-                        <div className="absolute w-8 h-8 rounded-full bg-white shadow-md border border-pink-200 flex items-center justify-center text-sm pointer-events-none">
-                          <span className="text-xs">🎂</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="mt-3 flex items-center gap-2">
-                      <a
-                        href={qrCodeUrl}
-                        download={`birthday-card-${recipientName}.png`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-4 py-1.5 rounded-full bg-pink-100 hover:bg-pink-200 text-[#d9526b] text-[11px] font-bold inline-flex items-center gap-1.5 shadow-xs transition-all"
-                      >
-                        <span>Download QR Card</span>
-                        <span>📥</span>
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-
-            </div>
-
-            {/* Sidebar Footer Action */}
-            <div className="p-4 border-t border-pink-100 bg-white flex items-center gap-2">
-              <button
-                onClick={handleApplyAdminChanges}
-                className="btn-pill-pink flex-1 py-2.5 text-xs sm:text-sm font-semibold cursor-pointer shadow-md"
-              >
-                Apply Changes Live ✨
-              </button>
-              <button
-                onClick={() => {
-                  handleApplyAdminChanges();
-                  setIsAdminOpen(false);
-                }}
-                className="btn-pill-cream px-4 py-2.5 text-xs sm:text-sm font-semibold cursor-pointer"
-              >
-                Done
-              </button>
-            </div>
-          </div>
+          </form>
         </div>
       )}
     </div>

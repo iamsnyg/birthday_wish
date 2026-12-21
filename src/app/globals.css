@@ -15,27 +15,92 @@
 body.theme-pastel-pink {
   background: linear-gradient(155deg, #fdf6f0 0%, #fce8eb 52%, #f4eef8 100%);
   --pink-primary: #e56b81;
+  --theme-stripe-a: #ede4f6;
+  --theme-stripe-b: #fef1e8;
+  --theme-wish-bg: radial-gradient(ellipse at 70% 42%, #fffbeb 0%, #fff0f5 38%, #fce7f3 70%, #f3e8ff 100%);
 }
 
 body.theme-lavender-dream {
   background: linear-gradient(155deg, #f7f3fb 0%, #ede5f8 52%, #fcecf4 100%);
   --pink-primary: #9b72cf;
+  --theme-stripe-a: #e9d5ff;
+  --theme-stripe-b: #faf5ff;
+  --theme-wish-bg: radial-gradient(ellipse at 70% 42%, #faf5ff 0%, #f3e8ff 42%, #ede9fe 75%, #fce7f3 100%);
 }
 
 body.theme-sunset-peach {
   background: linear-gradient(155deg, #fff7ed 0%, #ffedd5 52%, #fce7f3 100%);
   --pink-primary: #f97316;
+  --theme-stripe-a: #fed7aa;
+  --theme-stripe-b: #fff7ed;
+  --theme-wish-bg: radial-gradient(ellipse at 70% 42%, #fffbeb 0%, #ffedd5 45%, #fce7f3 80%, #fde68a 100%);
 }
 
 body.theme-mint-celebration {
   background: linear-gradient(155deg, #f0fdf4 0%, #dcfce7 52%, #fef3c7 100%);
   --pink-primary: #10b981;
+  --theme-stripe-a: #d1fae5;
+  --theme-stripe-b: #f0fdf4;
+  --theme-wish-bg: radial-gradient(ellipse at 70% 42%, #f0fdf4 0%, #dcfce7 45%, #fef3c7 80%, #e0f2fe 100%);
 }
 
 body.theme-midnight-starlight {
   background: radial-gradient(circle at 30% 20%, #2b2440 0%, #191726 65%, #12101c 100%);
   color: #f9f4f5;
   --pink-primary: #f6cf76;
+  --theme-stripe-a: #ede4f6;
+  --theme-stripe-b: #fef1e8;
+  --theme-wish-bg: radial-gradient(ellipse at 70% 42%, #fffbeb 0%, #fff0f5 38%, #fce7f3 70%, #f3e8ff 100%);
+}
+
+body.theme-aurora-mesh {
+  background: radial-gradient(circle at 18% 20%, #dbeafe 0%, transparent 45%),
+              radial-gradient(circle at 82% 28%, #f3e8ff 0%, transparent 48%),
+              linear-gradient(155deg, #ecfeff 0%, #e0e7ff 52%, #fae8ff 100%);
+  --pink-primary: #6366f1;
+  --theme-stripe-a: #e0e7ff;
+  --theme-stripe-b: #f0f9ff;
+  --theme-wish-bg: radial-gradient(ellipse at 70% 42%, #ecfeff 0%, #e0e7ff 45%, #fae8ff 85%);
+}
+
+body.theme-retro-polaroid {
+  background: linear-gradient(155deg, #fefce8 0%, #fef3c7 52%, #ffedd5 100%);
+  --pink-primary: #d97706;
+  --theme-stripe-a: #fde68a;
+  --theme-stripe-b: #fffbeb;
+  --theme-wish-bg: radial-gradient(ellipse at 70% 42%, #fffbeb 0%, #fef3c7 50%, #ffedd5 90%);
+}
+
+body.theme-cotton-candy {
+  background: linear-gradient(155deg, #e0f2fe 0%, #fce7f3 54%, #f3e8ff 100%);
+  --pink-primary: #ec4899;
+  --theme-stripe-a: #bae6fd;
+  --theme-stripe-b: #fdf2f8;
+  --theme-wish-bg: radial-gradient(ellipse at 70% 42%, #f0f9ff 0%, #fce7f3 48%, #e0f2fe 90%);
+}
+
+body.theme-velvet-rose {
+  background: linear-gradient(155deg, #fff1f2 0%, #ffe4e6 52%, #fef3c7 100%);
+  --pink-primary: #be123c;
+  --theme-stripe-a: #fecdd3;
+  --theme-stripe-b: #fff1f2;
+  --theme-wish-bg: radial-gradient(ellipse at 70% 42%, #fffbeb 0%, #ffe4e6 48%, #fecdd3 90%);
+}
+
+body.theme-ocean-breeze {
+  background: linear-gradient(155deg, #ecfeff 0%, #cffafe 52%, #e0f2fe 100%);
+  --pink-primary: #0891b2;
+  --theme-stripe-a: #a5f3fc;
+  --theme-stripe-b: #ecfeff;
+  --theme-wish-bg: radial-gradient(ellipse at 70% 42%, #f0fdfa 0%, #cffafe 48%, #e0f2fe 90%);
+}
+
+body.theme-autumn-maple {
+  background: linear-gradient(155deg, #fffbeb 0%, #ffedd5 52%, #fee2e2 100%);
+  --pink-primary: #c2410c;
+  --theme-stripe-a: #fed7aa;
+  --theme-stripe-b: #fff7ed;
+  --theme-wish-bg: radial-gradient(ellipse at 70% 42%, #fffbeb 0%, #ffedd5 48%, #fecaca 90%);
 }
 
 
@@ -57,7 +122,7 @@ body {
 }
 
 body.dark-room {
-  background: radial-gradient(circle at 30% 20%, #2b2440 0%, #191726 65%, #12101c 100%);
+  background: radial-gradient(circle at 30% 20%, #2b2440 0%, #191726 65%, #12101c 100%) !important;
   color: #f9f4f5;
 }
 
@@ -97,6 +162,84 @@ body.dark-room {
   transform: translateY(1px) scale(0.97);
 }
 
+/* 3D Stitched Candy Pill Button (Matching User Reference Image) */
+.btn-surprise-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  background: linear-gradient(180deg, #ff6b8f 0%, #f4577e 48%, #ec426d 100%);
+  color: #ffffff;
+  border-radius: 9999px;
+  padding: 0.45rem 1.25rem 0.6rem 0.5rem;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.5);
+  box-shadow:
+    0 7px 0 #cc335a,
+    0 14px 24px -4px rgba(204, 51, 90, 0.42),
+    inset 0 1px 2px rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.btn-surprise-pill:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 9px 0 #cc335a,
+    0 18px 28px -4px rgba(204, 51, 90, 0.5),
+    inset 0 1px 2px rgba(255, 255, 255, 0.6);
+  filter: brightness(1.03);
+}
+
+.btn-surprise-pill:active {
+  transform: translateY(5px);
+  box-shadow:
+    0 2px 0 #cc335a,
+    0 6px 14px -2px rgba(204, 51, 90, 0.35),
+    inset 0 1px 1px rgba(0, 0, 0, 0.1);
+}
+
+/* Dashed Stitching Border Inside Pill */
+.btn-surprise-stitch {
+  position: absolute;
+  inset: 4px;
+  border-radius: 9999px;
+  border: 1.8px dashed rgba(255, 255, 255, 0.65);
+  pointer-events: none;
+}
+
+/* 3D Glossy Spherical Heart Orb on Left */
+.btn-surprise-orb {
+  position: relative;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: radial-gradient(circle at 35% 30%, #ffc9d6 0%, #ff7b9f 38%, #e34873 78%, #be2752 100%);
+  box-shadow:
+    0 4px 8px rgba(160, 25, 60, 0.42),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.85),
+    inset 0 -2px 3px rgba(120, 15, 45, 0.45);
+}
+
+.btn-surprise-orb::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 7px;
+  width: 9px;
+  height: 5px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.75);
+  transform: rotate(-35deg);
+  filter: blur(0.3px);
+  pointer-events: none;
+}
+
 /* Golden Translucent Glass Button (Dark Room) */
 .btn-glass-gold {
   background: linear-gradient(180deg, rgba(246, 206, 122, 0.28) 0%, rgba(212, 162, 76, 0.22) 100%);
@@ -133,12 +276,66 @@ body.dark-room {
   box-shadow: 0 14px 28px -6px rgba(145, 95, 108, 0.28);
 }
 
-/* Screen Transitions */
+/* Screen Transitions (Smooth Enter & Exit) */
+@keyframes screenEnterSmooth {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.982);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes backdropFadeIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.animate-backdrop-fade {
+  animation: backdropFadeIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes slide5LeftIn {
+  0% {
+    opacity: 0;
+    transform: translateX(-18px) translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) translateY(0);
+  }
+}
+
+@keyframes slide5RightIn {
+  0% {
+    opacity: 0;
+    transform: translateX(18px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+.animate-slide5-left {
+  animation: slide5LeftIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-slide5-right {
+  animation: slide5RightIn 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+
 .screen-section {
   display: flex;
-  opacity: 1;
-  transform: translateY(0) scale(1);
-  transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: screenEnterSmooth 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transition: opacity 0.28s cubic-bezier(0.4, 0, 0.2, 1), transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: opacity, transform;
 }
 
 .screen-section.active {
@@ -148,6 +345,12 @@ body.dark-room {
 .screen-section.visible {
   opacity: 1;
   transform: translateY(0) scale(1);
+}
+
+.screen-section.exiting {
+  opacity: 0 !important;
+  transform: translateY(-10px) scale(0.985) !important;
+  pointer-events: none;
 }
 
 /* Animations */
@@ -207,7 +410,12 @@ body.dark-room {
 .animate-float-gentle { animation: floatGentle 3.8s ease-in-out infinite; }
 .animate-sway { transform-origin: top center; animation: swayBulb 4.2s ease-in-out infinite; }
 .animate-twinkle { animation: twinkle 2.6s ease-in-out infinite; }
-.animate-flame { transform-origin: bottom center; animation: flickerFlame 1.2s ease-in-out infinite; }
+.animate-flame {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: flickerFlame 1.1s ease-in-out infinite alternate;
+  will-change: transform;
+}
 .animate-swipe-guide { animation: swipeGuide 2s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
 
 /* Envelope Flap Animation */
@@ -225,30 +433,113 @@ body.dark-room {
   transform: translateY(-34px);
 }
 
-/* Sunburst Light Flood Overlay */
+/* Sunburst Light Flood Overlay (Smooth Cinematic Room Illumination) */
 .light-flood {
   pointer-events: none;
-  background: radial-gradient(circle at 26% 18%, rgba(255, 250, 224, 1) 0%, rgba(255, 236, 179, 0.96) 35%, rgba(253, 246, 240, 0.98) 100%);
+  background: radial-gradient(
+    circle at 24% 16%,
+    rgba(255, 253, 245, 1) 0%,
+    rgba(254, 243, 199, 0.98) 38%,
+    rgba(254, 241, 232, 0.99) 75%,
+    rgba(253, 242, 248, 1) 100%
+  );
   opacity: 0;
-  transform: scale(0.1);
-  transform-origin: 26% 18%;
-  transition: opacity 0.75s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.78s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: opacity;
 }
 .light-flood.flooding {
   opacity: 1;
-  transform: scale(3.2);
 }
 
-/* Pastel Striped Room Wallpaper (Screen 3) */
-.pastel-stripes {
-  background-color: #faf6f0;
-  background-image: repeating-linear-gradient(
-    90deg,
-    rgba(224, 218, 245, 0.55) 0px,
-    rgba(224, 218, 245, 0.55) 36px,
-    rgba(255, 252, 238, 0.7) 36px,
-    rgba(255, 252, 238, 0.7) 72px
-  );
+@keyframes bulbRayPulse {
+  0%, 100% {
+    opacity: 0.75;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+.animate-bulb-rays {
+  animation: bulbRayPulse 1.4s ease-in-out infinite;
+  transform-origin: 40px 124px;
+}
+
+/* Pastel Striped Room Wallpaper (Screen 3) Theme-Aware */
+body.pastel-stripes {
+  background-color: var(--theme-stripe-b, #fef1e8) !important;
+  background-image:
+    radial-gradient(ellipse at 50% 30%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 250, 245, 0.25) 55%, rgba(238, 222, 235, 0.38) 100%),
+    repeating-linear-gradient(
+      90deg,
+      var(--theme-stripe-a, #ede4f6) 0px,
+      var(--theme-stripe-a, #ede4f6) 28px,
+      var(--theme-stripe-b, #fef1e8) 28px,
+      var(--theme-stripe-b, #fef1e8) 56px
+    ) !important;
+  color: #38282e;
+}
+
+/* Fairy Lights Twinkle & Glow */
+@keyframes fairyGlowPulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+.animate-fairy-glow {
+  animation: fairyGlowPulse 2.6s ease-in-out infinite;
+  will-change: opacity;
+}
+
+/* Hardware-accelerated grounded room animations (60-120fps) */
+@keyframes teddyIdle {
+  0%, 100% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(1.2deg) scale(1.015, 0.992);
+  }
+}
+
+.animate-teddy-idle {
+  animation: teddyIdle 4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  transform-origin: bottom center;
+  will-change: transform;
+}
+
+@keyframes bunnyIdle {
+  0%, 100% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(-1.5deg) scale(1.02, 0.985);
+  }
+}
+
+.animate-bunny-idle {
+  animation: bunnyIdle 3.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  transform-origin: bottom center;
+  will-change: transform;
+}
+
+@keyframes roomBalloonDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translate3d(0, -9px, 0) rotate(1.8deg);
+  }
+}
+
+.animate-balloon-drift {
+  animation: roomBalloonDrift 5.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform;
 }
 
 .scallop-fringe {
@@ -257,20 +548,25 @@ body.dark-room {
   background-repeat: repeat-x;
 }
 
-/* Lined Stationery Paper (Screen 7) */
+/* Luxury Cotton Stationery Paper (Screen 7) */
 .lined-paper {
-  background-color: #fffdf9;
+  background-color: #fffcf7;
   background-image:
-    linear-gradient(90deg, transparent 34px, rgba(229, 107, 129, 0.16) 34px, rgba(229, 107, 129, 0.16) 35px, transparent 35px),
-    repeating-linear-gradient(
-      to bottom,
-      transparent 0px,
-      transparent 27px,
-      rgba(218, 195, 202, 0.32) 28px
-    );
+    radial-gradient(circle at 18% 12%, rgba(254, 226, 232, 0.45) 0%, transparent 45%),
+    radial-gradient(circle at 85% 88%, rgba(254, 243, 199, 0.35) 0%, transparent 45%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 248, 242, 0.9) 100%);
   box-shadow:
-    0 18px 40px -12px rgba(92, 58, 68, 0.14),
-    0 2px 6px rgba(92, 58, 68, 0.05);
+    0 22px 48px -12px rgba(120, 65, 82, 0.18),
+    0 4px 12px rgba(120, 65, 82, 0.06),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+}
+
+.wax-seal-badge {
+  background: radial-gradient(circle at 35% 30%, #fb7185 0%, #e11d48 55%, #9f1239 100%);
+  box-shadow:
+    0 4px 10px rgba(159, 18, 57, 0.32),
+    inset 0 1.5px 2px rgba(255, 228, 230, 0.65),
+    inset 0 -2px 3px rgba(88, 10, 32, 0.5);
 }
 
 /* Instagram Style Audio Waveform & Trimmer */
@@ -334,6 +630,229 @@ body.dark-room {
   animation: smokePuff 1.2s ease-out forwards;
 }
 
+@keyframes smokeWispRise {
+  0% { transform: translateY(0) scale(0.8); opacity: 0.85; }
+  50% { transform: translateY(-10px) scale(1.15) translateX(3px); opacity: 0.55; }
+  100% { transform: translateY(-22px) scale(1.4) translateX(-4px); opacity: 0; }
+}
+
+.animate-smoke-wisp {
+  animation: smokeWispRise 1.3s ease-out forwards;
+  transform-box: fill-box;
+  transform-origin: bottom center;
+}
+
+/* ========================================================================= */
+/* 3-Tier Luxury Gourmet Cake & Royal Knife Cutting Animations (Slide 4) */
+/* ========================================================================= */
+@keyframes luxuryKnifeAppear {
+  0% {
+    transform: translate(275px, 165px) scale(0.6) rotate(32deg);
+    opacity: 0;
+  }
+  65% {
+    transform: translate(252px, 198px) scale(1.06) rotate(40deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(255px, 195px) scale(1) rotate(38deg);
+    opacity: 1;
+  }
+}
+
+.knife-appear-reveal {
+  animation:
+    luxuryKnifeAppear 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards,
+    luxuryKnifeHoverBob 2.2s ease-in-out 0.55s infinite;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+@keyframes luxuryKnifeHoverBob {
+  0%, 100% {
+    transform: translate(255px, 195px) rotate(38deg);
+  }
+  50% {
+    transform: translate(250px, 203px) rotate(42deg);
+  }
+}
+
+.animate-luxury-knife-hover {
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+@keyframes luxuryKnifeSliceStroke {
+  0% {
+    transform: translate(255px, 195px) rotate(38deg);
+    opacity: 1;
+  }
+  18% {
+    /* First cut: blade presses gently into Tier 1 top rim */
+    transform: translate(222px, 232px) rotate(46deg);
+  }
+  34% {
+    /* Smooth sawing glide down first cut */
+    transform: translate(214px, 266px) rotate(42deg);
+  }
+  50% {
+    /* Lifts smoothly to start second wedge cut */
+    transform: translate(254px, 228px) rotate(44deg);
+  }
+  70% {
+    /* Completes second cut cleanly to base */
+    transform: translate(258px, 268px) rotate(50deg);
+  }
+  85% {
+    /* Smoothly guides slice out toward dessert plate */
+    transform: translate(318px, 274px) rotate(68deg);
+  }
+  100% {
+    /* Rests peacefully beside the dessert plate */
+    transform: translate(396px, 314px) rotate(82deg);
+    opacity: 1;
+  }
+}
+
+.knife-slice-3tier-active {
+  animation: luxuryKnifeSliceStroke 1.65s cubic-bezier(0.37, 0, 0.63, 1) forwards;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.knife-parked-3tier {
+  transform: translate(396px, 314px) rotate(82deg);
+  opacity: 1;
+  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes cakeSquishPress {
+  0% { transform: scaleY(1) translateY(0px); }
+  22% { transform: scaleY(0.986) translateY(1.8px); }
+  45% { transform: scaleY(0.992) translateY(1px); }
+  70% { transform: scaleY(0.987) translateY(1.6px); }
+  88% { transform: scaleY(1.005) translateY(-0.6px); }
+  100% { transform: scaleY(1) translateY(0px); }
+}
+
+.cake-cutting-squish {
+  animation: cakeSquishPress 1.65s ease-in-out forwards;
+  transform-origin: 175px 282px;
+}
+
+@keyframes crumbPopBurst {
+  0% {
+    transform: translate(0, 0) scale(0.4);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--tx, 14px), var(--ty, -12px)) scale(1.1);
+    opacity: 0;
+  }
+}
+
+.animate-crumb-pop {
+  animation: crumbPopBurst 0.75s ease-out forwards;
+}
+
+@keyframes slicePlateSlideIn {
+  0% {
+    transform: translate(-115px, -28px) scale(0.72);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  78% {
+    transform: translate(3px, -2px) scale(1.03);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(0px, 0px) scale(1);
+    opacity: 1;
+  }
+}
+
+.slice-plate-reveal {
+  animation: slicePlateSlideIn 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes cutSparklePop {
+  0% {
+    transform: scale(0) rotate(0deg);
+    opacity: 0;
+  }
+  45% {
+    transform: scale(1.3) rotate(60deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.3) rotate(120deg) translateY(-10px);
+    opacity: 0;
+  }
+}
+
+.animate-cut-sparkle {
+  animation: cutSparklePop 0.85s ease-out forwards;
+  transform-box: fill-box;
+  transform-origin: center center;
+}
+
+@keyframes plateSlideIn {
+  0% {
+    transform: translate(20px, 15px) scale(0.85);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(0px, 0px) scale(1);
+    opacity: 1;
+  }
+}
+
+.plate-reveal {
+  animation: plateSlideIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes cutLinePulse {
+  0%, 100% {
+    stroke-opacity: 0.95;
+    stroke-width: 2.5;
+  }
+  50% {
+    stroke-opacity: 0.35;
+    stroke-width: 1.8;
+  }
+}
+
+.animate-cut-line {
+  animation: cutLinePulse 1.2s ease-in-out infinite;
+}
+
+@keyframes bladeGleam {
+  0% {
+    transform: translateY(-80px) rotate(25deg);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.85;
+  }
+  70% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateY(120px) rotate(25deg);
+    opacity: 0;
+  }
+}
+
+.animate-blade-gleam {
+  animation: bladeGleam 2.5s ease-in-out infinite;
+}
+
 /* 3D Tiered Custom Cake Shadows & Drips */
 .cake-tier-gradient {
   background: linear-gradient(180deg, #fffcf9 0%, #fde8ed 40%, #f8c9d4 100%);
@@ -344,18 +863,20 @@ body.dark-room {
 
 .cake-split-left {
   transition: transform 0.85s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform-origin: bottom center;
 }
 
 .cake-split-right {
   transition: transform 0.85s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform-origin: bottom center;
 }
 
 .cake-is-cut .cake-split-left {
-  transform: translateX(-24px) rotate(-3.5deg);
+  transform: translateX(-26px) rotate(-3.5deg);
 }
 
 .cake-is-cut .cake-split-right {
-  transform: translateX(24px) rotate(3.5deg);
+  transform: translateX(26px) rotate(3.5deg);
 }
 
 
@@ -471,4 +992,74 @@ body.dark-room {
 
 .animate-sleep-breath {
   animation: sleepBreathTeddy 4.8s ease-in-out infinite;
+}
+
+/* V4: Typography Mood Overrides (Google Fonts) */
+.font-mood-playful .font-serif-display {
+  font-family: "Fredoka", "Trebuchet MS", ui-rounded, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.font-mood-pacifico .font-serif-display {
+  font-family: "Pacifico", cursive;
+  letter-spacing: 0.01em;
+}
+
+.font-mood-royal .font-serif-display {
+  font-family: "Cinzel", Georgia, serif;
+  letter-spacing: 0.03em;
+}
+
+.font-mood-handwritten .font-serif-display {
+  font-family: "Caveat", "Brush Script MT", cursive;
+  letter-spacing: 0.01em;
+}
+
+.font-mood-modern .font-serif-display {
+  font-family: "Space Grotesk", sans-serif;
+  letter-spacing: -0.02em;
+}
+
+/* Wish Custom Font Color Override */
+.wish-custom-ink h1,
+.wish-custom-ink h2,
+.wish-custom-ink h3,
+.wish-custom-ink .font-serif-display {
+  color: var(--wish-ink, inherit);
+}
+
+/* Mobile Safe-Area & Pull-to-Refresh Guard */
+html,
+body {
+  overscroll-behavior-y: contain;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Accessibility: Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-gentle,
+  .animate-float-slow,
+  .animate-balloon-drift,
+  .animate-teddy-idle,
+  .animate-bunny-idle,
+  .animate-twinkle,
+  .animate-fairy-glow,
+  .animate-pulse,
+  .animate-bounce {
+    animation: none !important;
+  }
+}
+
+@keyframes vinylSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-vinyl-spin {
+  animation: vinylSpin 5s linear infinite;
+}
+
+/* Zero-Lag Containment & GPU Hints */
+.screen-section {
+  contain: layout style;
 }

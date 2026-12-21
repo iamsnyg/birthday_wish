@@ -1,0 +1,1122 @@
+================================================================================
+       BIRTHDAY WISH SURPRISE APP - ROADMAP V3 (NEXT WAVE OF UPGRADES)
+================================================================================
+  Project   : Little Birthday Surprise (Next.js App Router - Modular)
+  File      : sunny.txt (Planning & Visualization Only - DO NOT IMPLEMENT)
+================================================================================
+
+
+--------------------------------------------------------------------------------
+  0. ALREADY BUILT & VERIFIED (V1 + V2 COMPLETE)
+--------------------------------------------------------------------------------
+   ✓ Modular codebase (`src/components/screens/*`, `admin/*`, `effects/*`, `utils/*`)
+   ✓ Slide 1: 3D Stitched Candy Pill Button + Envelope Reveal
+   ✓ Slide 2: Panoramic Night Sky (`dark-room`) + Vintage Edison Bulb + Smooth Reveal
+   ✓ Slide 3: Pastel Striped Party Room + 24 Fairy Lights + Interactive Gift Box Pop
+   ✓ Slide 4: 3-Tier Creamy Cake + 1-by-1 Candle Click & Mic Blow + 3D Wedge Cutout
+   ✓ Slide 5: Frosted Wish Card + Praying Teddy & Glowing Cake + Theme-Aware Sky
+   ✓ Slide 6: Dynamic 2–6 Polaroids + Local Photo Upload + Fullscreen Lightbox + Filters
+   ✓ Slide 7: Luxury Cotton Stationery Letter + Voice Greeting Recorder & BG Ducking
+   ✓ Slide 8: Scratch-to-Reveal Gift Voucher + Tap Fireworks + Keepsake PNG + WhatsApp Reply
+   ✓ Admin Studio: Live Side-by-Side Split View + Slide Jump + Theme-Matched QR PNG
+
+
+================================================================================
+  SECTION 1: BRAND NEW FEATURES TO ADD (Bilkul Naye Ideas Jo Abhi Tak Nahi Hain)
+================================================================================
+
+1.1  CLOUD PERSISTENCE & SHORT SHARE LINKS (`/api/wish` + Cloud Storage)
+     ------------------------------------------------------------
+     Why Still Needed:
+       Abhi local uploaded Polaroid photos, Voice Greeting, aur Custom MP3
+       `blob:` URLs mein rehte hain, isliye doosre device par shared link
+       kholne par woh media transfer nahi hota.
+     What to Add:
+       - Next.js Route Handler (`/api/wish`) + Supabase/Cloudinary/Vercel Blob.
+       - Sender ke upload karte hi photos, voice note aur audio cloud par save
+         hon aur ek clean short link mile: `https://yoursite.com/w/aarav99`
+     Visualization:
+       [Sender: Upload Photos + Voice + MP3] ---> [POST /api/wish] ---> [Cloud DB]
+                                                                            |
+       [Recipient Phone: Opens /w/aarav99] <--------------------------------+
+
+
+1.2  DYNAMIC WHATSAPP / SOCIAL LINK PREVIEW CARD (OpenGraph Image Generator)
+     ------------------------------------------------------------
+     What:
+       Jab aap WhatsApp par link share karte hain, toh abhi ek plain link ya
+       generic title dikhta hai. Next.js `opengraph-image.js` (`@vercel/og`) se
+       har recipient ke naam ke saath ek custom preview banner auto-generate ho:
+       "🎁 A Special Birthday Surprise for Aarav — From Riya"
+     Visualization (WhatsApp Preview Bubble):
+       +---------------------------------------+
+       |  [🌸 Pastel Card: For Aarav ✨]        |
+       |  Open your birthday surprise! 🎂       |
+       |  littlebirthdaysurprise.com/w/aarav   |
+       +---------------------------------------+
+
+
+1.3  MULTI-FRIEND GROUP WISH WALL ("Sign the Birthday Card")
+     ------------------------------------------------------------
+     What:
+       Ek alag "Invite Friends to Sign" link — jisse 5–10 dost apne-apne naam,
+       chota birthday message aur selfie add kar sakein. Slide 7 ke baad ek
+       corkboard / pastel sticky-note wall par sabke wishes dikhein!
+     Visualization:
+       +------------------+  +------------------+  +------------------+
+       | 📌 "HBD Legend!" |  | 📌 "Cake chahiye"|  | 📌 "Miss you!"   |
+       |  - Kabir (📷)    |  |  - Sneha (📷)    |  |  - Rohan (📷)    |
+       +------------------+  +------------------+  +------------------+
+
+
+1.4  FUN MINI BIRTHDAY QUIZ / MEMORY TRIVIA GATE (Optional Before Letter)
+     ------------------------------------------------------------
+     What:
+       Sender 2-3 cute inside-joke MCQs set kar sake (e.g., "Where did we meet
+       first?"). Sahi answer dene par confetti aur sweet reaction mile, phir
+       Personal Letter unlock ho!
+
+
+1.5  LIVE WEBCAM "PARTY HAT & FRAME" PHOTO BOOTH (On Slide 3 or Finale)
+     ------------------------------------------------------------
+     What:
+       Recipient apne camera se ek instant birthday selfie le sake jisme screen
+       par cute birthday hat, confetti frame aur "Happy Birthday {Name}" overlay
+       laga ho, aur woh photo turant Polaroid gallery mein save ya download ho!
+     Visualization:
+       +-------------------------------+
+       |   🎉  [ Party Hat Overlay ]   |
+       |         ( Live Selfie )       |
+       |   "Happy Birthday Aarav! 🎂"  |
+       +-------------------------------+
+       [ 📸 Capture Photo ] [ 💾 Save ]
+
+
+1.6  MUSIC-BEAT-REACTIVE FAIRY LIGHTS & BALLOONS
+     ------------------------------------------------------------
+     What:
+       Web Audio `AnalyserNode` ko background music se connect karke Slide 3 ki
+       24 fairy lights aur Slide 5 ke stars ko gaane ki beat/bass par halka
+       brightness-pulse karwayein!
+
+
+1.7  CUSTOM EMOJI / INITIALS CONFETTI CANNON
+     ------------------------------------------------------------
+     What:
+       Sirf coloured rectangles ke bajaye confetti canvas mein `🎂`, `💖`, `✨`
+       aur birthday person ke initials (`A`) ke floating particles add karein.
+
+
+================================================================================
+  SECTION 2: FEATURES / ELEMENTS TO REMOVE OR SIMPLIFY
+================================================================================
+
+2.1  REMOVE BASE64 JSON URL HASH ONCE CLOUD DB IS ADDED
+     ------------------------------------------------------------
+     Problem Today:
+       Long Base64 `#hash` URLs (`1,500+` chars) WhatsApp par messy lagte hain
+       aur QR code ko bahut dense bana dete hain.
+     Action:
+       Short ID (`/w/aarav-28`) aane ke baad Base64 hash fallback ko optional/
+       deprecated kar dein.
+
+
+2.2  CONSOLIDATE DUAL CHARACTER PICKER IN ADMIN MEDIA TAB
+     ------------------------------------------------------------
+     Problem Today:
+       Admin → `🧸 Images` mein Screen 3 Character aur Screen 8 Character ke liye
+       do alag-alag identical 5-teddy grids hain jo scroll lamba karte hain.
+     Simplify:
+       Ek compact tab-pill (`[Screen 3 Teddy] [Slide 8 Teddy]`) + single 5-item
+       horizontal strip rakhein taaki Admin tab neat aur fast rahe.
+
+
+2.3  UNIFY LEGACY `.btn-pill-pink` WITH `.btn-surprise-pill`
+     ------------------------------------------------------------
+     Action:
+       Slide 3, 6 aur 8 ke kuch buttons abhi purane `.btn-pill-pink` / gradient
+       styles use karte hain jabki Slide 1, 4, 5, 7 `.btn-surprise-pill` use
+       karte hain. Sabhi primary CTAs ko ek unified button system mein merge
+       karne se visual consistency aur CSS maintainability better hogi.
+
+
+2.4  REMOVE `sunny.txt` FROM PRODUCTION ROOT BEFORE DEPLOY
+     ------------------------------------------------------------
+     Action:
+       Planning complete hone ke baad `sunny.txt` ko `docs/ROADMAP.md` mein move
+       karein ya `.gitignore` mein add karein taaki root directory clean rahe.
+
+
+================================================================================
+  SECTION 3: EXISTING FEATURES TO IMPROVE (Polishing Current Features)
+================================================================================
+
+3.1  REAL FINGER-DRAG KNIFE SLICING ON CAKE (Slide 4)
+     ------------------------------------------------------------
+     Current State:
+       Tap karne par fixed 1.65s animation chalti hai (`onCakePointerMove` sirf
+       threshold 0.7 cross hone par auto-cut trigger karta hai).
+     Improvement:
+       Knife ki Y-position aur 3D wedge cut progress ko seedhe user ki finger/
+       mouse drag distance ke saath 1:1 lock karein — jitna neeche drag karo,
+       utna knife cake ke andar jaaye aur crumbs niklein!
+
+
+3.2  AUTO-SAVE ADMIN DRAFTS TO `localStorage`
+     ------------------------------------------------------------
+     Current State:
+       Agar Admin browser refresh kar de, toh typed names, letter, captions aur
+       settings reset hokar default ("Aarav", "Riya") par aa jaate hain.
+     Improvement:
+       Har edit ko automatically `localStorage` mein draft-save karein (with a
+       "Reset to Default" button) taaki galti se refresh hone par mehnat waste
+       na ho!
+
+
+3.3  ADMIN 4-DIGIT PIN PROTECTION & SECRET SHORTCUT
+     ------------------------------------------------------------
+     Current State:
+       Koi bhi `?admin=1` ya main URL par `⚙️ Admin` button click karke sab kuch
+       edit kar sakta hai.
+     Improvement:
+       Optional 4-digit PIN lock (`🔒 Enter Admin PIN`) add karein jab Admin mode
+       khule, taaki shared preview links par koi chhedkhani na kar sake.
+
+
+3.4  POLAROID CROP POSITION & DRAG-TO-REORDER (Slide 6)
+     ------------------------------------------------------------
+     Current State:
+       Uploaded photos default `object-center` par crop hoti hain (kabhi-kabhi
+       portrait photo mein sir cut sakta hai) aur order fixed rehta hai.
+     Improvement:
+       Har Polaroid slot mein `Top / Center / Bottom` crop focus toggle aur
+       `↑ / ↓` reorder buttons add karein.
+
+
+3.5  TRUE DUAL-LAYER CROSSFADE TRANSITIONS (`AnimatePresence`)
+     ------------------------------------------------------------
+     Current State:
+       `goToStep` 260ms fade-out ke baad next screen mount karta hai.
+     Improvement:
+       Framer Motion ya dual-mount transition layer use karein taaki purani slide
+       aur nayi slide ek saath smoothly cross-dissolve hon (especially Slide 1 ->
+       Slide 2 Night Sky aur Slide 4 -> Slide 5).
+
+
+3.6  MULTI-PAGE KEEPSAKE PDF / PRINTABLE CARD EXPORT (Slide 8)
+     ------------------------------------------------------------
+     Current State:
+       `Save Keepsake 🖼️` abhi ek single 720x960 PNG banata hai jisme letter
+       text aur voucher hota hai (Polaroid photos usme include nahi hotin).
+     Improvement:
+       Canvas / PDF generator mein user ki upload ki hui **Polaroid thumbnails**
+       aur **Sender Signature + Wax Seal** ko bhi Keepsake Card mein embed
+       karein taaki ek complete memory poster download ho!
+
+
+================================================================================
+  RECOMMENDED NEXT STEP (PICK ANY ONE)
+================================================================================
+
+  Option A -> Quick Polish Pack:
+    - `localStorage` Auto-Save Drafts + Polaroid Crop Focus (`Top/Center/Bottom`)
+    - Keepsake PNG mein Polaroid Photos embed karna + Compact Admin Media Tab
+
+  Option B -> Interactive Magic Pack:
+    - Live Selfie Party-Hat Photo Booth + Beat-Reactive Fairy Lights
+    - Real 1:1 Finger-Drag Cake Slicing + Custom Emoji/Initials Confetti
+
+  Option C -> Production Share Pack:
+    - Cloud Backend (`/api/wish` + Storage) for permanent short links `/w/id`
+    - Dynamic WhatsApp OpenGraph Preview Image + Multi-Friend Group Wish Wall
+
+================================================================================
+  V4 — ADMIN STUDIO NEW FEATURE IDEAS (Craft Studio Upgrades)
+  Planning Only — Zero Code Implemented
+================================================================================
+
+  1. NAYE ADMIN FEATURES TO ADD (Power Creator Tools)
+  ------------------------------------------------------------------------------
+
+  [A1] ONE-CLICK OCCASION & TONE TEMPLATES ("Quick Presets")
+       - Kya karega: Details tab ke top par preset chips honge:
+         [Best Friend] [Partner / Love] [Mom / Dad] [Sibling] [Office]
+       - Benefit: Ek click par matching Theme, Melody, Letter tone, aur
+         Gift Voucher auto-fill ho jayega; Admin ko zero se likhna nahi padega.
+
+  [A2] SAVED WISH PROFILES (Multi-Birthday Manager)
+       - Kya karega: Abhi sirf 1 draft auto-save hota hai. Admin multiple
+         saved wishes rakh sakega (e.g. "Aarav 22nd", "Mom Bday", "Riya")
+         aur header dropdown se switch / duplicate / delete kar sakega.
+
+  [A3] SLIDE TOGGLE & CUSTOM CAKE / CANDLE STUDIO
+       - Kya karega:
+         * Toggle optional slides ON/OFF (e.g., agar photos nahi hain toh
+           Slide 6 Memories hide kar do).
+         * Slide 4 Cake customize karo: Flavor (Strawberry / Chocolate /
+           Red Velvet), Candle Count (1-5), aur Cake Topper Text ("Happy 21!").
+
+  [A4] EXPORT / IMPORT BACKUP FILE (.json)
+       - Kya karega: Admin apna poora project (photos + captions + letter +
+         settings) ek `.json` file mein download aur doosre laptop/browser
+         par import kar sakega — bina cloud server ke bhi full backup!
+
+  [A5] "PREVIEW AS RECIPIENT" SIMULATION BUTTON
+       - Kya karega: Header mein ek "👁️ Guest View" toggle hoga jo temporarily
+         Admin button & Studio hide karke Slide 1 se exact recipient flow
+         (Countdown Gate + Envelope + Music) test karne dega.
+
+  [A6] FONT & TYPOGRAPHY PICKER
+       - Kya karega: Theme tab mein Color ke saath Font mood bhi choose kar
+         sakein: [Romantic Serif] [Playful Rounded] [Handwritten Letter].
+
+  [A7] URL HEALTH & QR DENSITY METER + LAN IP HELPER
+       - Kya karega: Share tab mein live meter dikhega:
+         "Link Size: 312 chars • QR Scan Speed: ⚡ Instant"
+         Aur agar `localhost` par ho toh ek optional "Custom Host / LAN IP"
+         input field jisse phone par direct open hone wala QR ban sake.
+
+
+  2. EXISTING ADMIN FEATURES TO IMPROVE
+  ------------------------------------------------------------------------------
+
+  [I1] UNDO / REDO BUTTONS (↺ / ↻)
+       - Letter edit ya Polaroid reorder karte waqt galti se kuch delete
+         ho jaye toh turant Undo/Redo ho sake.
+
+  [I2] LETTER WRITING ASSISTANT BAR
+       - Letter textarea ke neeche quick-insert chips:
+         [+ Signature] [+ Inside Joke] [+ Memory Line] [💖] [🎂] [✨]
+         + live word/paragraph count indicator.
+
+  [I3] QR CARD LAYOUT MODES
+       - Share tab mein card layout switch:
+         (1) Birthday Invite Card  (2) Minimal Square Sticker  (3) Gift Tag
+
+
+  3. VISUAL MOCKUP — UPGRADED CRAFT STUDIO
+  ------------------------------------------------------------------------------
+
+  +------------------------------------------------------------------+
+  | ✨ Craft Studio  [Profile: Aarav v]   [👁️ Guest View] [Slide 4]  |
+  | [1💌][2🌙][3🎈][4🎂][5✨][6📸][7📝][8🎉]                           |
+  +--------+---------------------------------------------------------+
+  |        |  Quick Preset: [Bestie] [Partner] [Family] [Sibling]    |
+  | 📝Detl |---------------------------------------------------------|
+  | 🎂Cake |  [ People & Occasion ]                    [↺ Undo] [↻]  |
+  | 🎵Aud  |   Name: Aarav          Sender: Riya                     |
+  | 🎨Thm  |---------------------------------------------------------|
+  | 🧸Med  |  [ Letter + Assistant ]  (3 paras • 68 words)           |
+  | 💖Shr  |   [+💖] [+🎂] [+Memory]                                 |
+  | ⚙️Sys  |---------------------------------------------------------|
+  |        |  [ Share & QR Health ]                                  |
+  |        |   QR Scanability: ⚡ Optimal (284 chars)                |
+  |        |   Host Override (for phone): [http://192.168.1.5:3000]  |
+  |        |   Backup: [Export .json]  [Import .json]                |
+  +--------+---------------------------------------------------------+
+  |                  [ Apply Changes Live ✨ ]            [ Done ✓ ] |
+  +------------------------------------------------------------------+
+
+
+  4. RECOMMENDED IMPLEMENTATION ORDER
+  ------------------------------------------------------------------------------
+  * Pack 1 (High Value & Fast):
+    - [A1] Occasion Presets + [A5] Guest Preview Mode + [A7] QR Host/LAN IP
+  * Pack 2 (Creative Control):
+    - [A3] Cake Flavor & Candle Studio + [A6] Typography Picker + [I2] Letter Bar
+  * Pack 3 (Pro Creator):
+    - [A2] Multi-Wish Profiles + [A4] Export/Import JSON + [I1] Undo/Redo
+
+================================================================================
+  V5 — CODEBASE AUDIT & NEXT-GEN UPGRADES (ADD / REMOVE / IMPROVE)
+  Planning Only — Zero Code Implemented
+================================================================================
+
+  0. STATUS UPDATE (V3/V4 ITEMS ALREADY IMPLEMENTED IN CODEBASE)
+  ------------------------------------------------------------------------------
+   ✓ [V4-A1] Occasion & Tone Quick Presets (`OCCASION_PRESETS` in birthdayConfig.js)
+   ✓ [V4-A2] Saved Wish Profiles / Multi-Birthday Manager (`profiles` in page.js)
+   ✓ [V4-A3] Cake Flavor, Topper Text & Skip Memories Toggle (`cakeFlavor`, `skipMemoriesSlide`)
+   ✓ [V4-A6] Font Moods & Studio Font Colors (`FONT_MOODS`, `STUDIO_FONT_COLORS`)
+   ✓ [V4-A7] Custom Share Host / LAN IP Helper (`customShareHost`)
+   ✓ [V4-A5] Guest Preview Mode (`isGuestPreview`)
+   ✓ [V3-3.2] Auto-Save Drafts to `localStorage` + Reset Draft
+   ✓ [V3-3.3] Admin 4-Digit PIN Protection (`adminPin`, `isPinPromptOpen`)
+   ✓ [V3-3.4] Polaroid Crop Focus (`cropPos: Top / Center / Bottom`)
+   ✓ [V3-1.6] Beat-Reactive Callback (`onBeat` / `beatTick` in `musicBox.js`)
+   ✓ [QR] Custom Designer QR Canvas (`qrDesigner.js` - patterns, colors, emblems)
+
+
+  1. NEW FEATURES TO ADD (Bilkul Naye Ideas)
+  ------------------------------------------------------------------------------
+
+  [ADD-1] INTERACTIVE BALLOON POP MINI-GAME (Slide 3)
+          - Slide 3 ke floating balloons ko tappable banayein.
+          - Har balloon pop karne par cute pop sound + mini confetti + ek
+            chhota compliment chip nikle (e.g., "Main Character Energy ✨",
+            "Best Laugh 🏆", "100% Legend 💖") — jise Admin customize bhi kar sake!
+
+  [ADD-2] UPGRADED FINALE GIFT TYPES (Slide 8)
+          - Abhi sirf 1 text voucher hai (`giftVoucherText`). Isme multiple
+            gift reveal modes add karein:
+            * Scratch-to-Reveal Voucher (existing)
+            * Secret Gift Card / Promo Code with 1-tap "Copy Code" button
+            * Secret Spotify / YouTube Playlist QR or Link Card
+            * Mystery Video / Voice Surprise Unlock
+
+  [ADD-3] INTERACTIVE WISH LANTERN / SHOOTING STAR (Slide 5)
+          - Recipient apni wish type karke "Release Lantern / Star 🏮" dabaye
+            toh woh glowing lantern ya shooting star banke night sky mein upar
+            fly kare aur wish list/keepsake mein save ho jaye!
+
+  [ADD-4] BIRTHDAY MILESTONE & FUN STATS CARD (Optional Slide 5/8)
+          - Birth year/date daalne par automatic cute stats dikhein:
+            "22 orbits around the sun ☀️ • ~8,035 sunrises • Countless smiles"
+
+  [ADD-5] MOBILE HAPTIC FEEDBACK (`navigator.vibrate`)
+          - Phone par candles blow karne, cake slice karne, balloon pop karne,
+            aur scratch card rub karne par subtle 15–30ms vibration feedback.
+
+  [ADD-6] INSTAGRAM STORY (9:16) KEEPSAKE EXPORT (Slide 8)
+          - "Save Keepsake" ke saath ek "Share Story (1080x1920) 📱" button jo
+            vertical Instagram/WhatsApp Status format mein beautiful collage
+            card export kare (Polaroids + Wish + Voucher + Sender Sign).
+
+  [ADD-7] CLOUD PERSISTENCE + DYNAMIC WHATSAPP OG PREVIEW (Production)
+          - `/api/wish` + Cloud Storage (Vercel Blob / Supabase / Cloudinary)
+            taaki `blob:` Polaroid photos, voice note, aur custom MP3 doosre
+            device par bhi open ho sakein + `/w/[id]` short link + custom
+            WhatsApp OpenGraph preview card (`opengraph-image.js`).
+
+  [ADD-8] MULTI-FRIEND GROUP WISH WALL & MINI TRIVIA GATE
+          - "Invite Friends to Sign" link jisse dost chote wishes/selfies add
+            karein + optional 2-3 inside-joke MCQ quiz Slide 7 se pehle.
+
+
+  2. FEATURES / CODE TO REMOVE OR SIMPLIFY (Clean-Up & Refactor)
+  ------------------------------------------------------------------------------
+
+  [REM-1] BREAK UP `page.js` (1,555 lines) & `AdminStudio.jsx` (1,358 lines)
+          - Problem: Saara state, confetti engine, audio logic, keepsake canvas,
+            aur URL encoding ek hi `page.js` mein hai; aur `AdminStudio.jsx` mein
+            saare 5 tabs ek saath hain.
+          - Action: Custom hooks (`useBirthdayDraft`, `useConfetti`, `useCakeSwipe`,
+            `useKeepsakeExport`) aur alag tab components (`DetailsTab`, `AudioTab`,
+            `ThemeTab`, `MediaTab`, `ShareTab`) mein split karein.
+
+  [REM-2] REMOVE SILENT `blob:` MEDIA LOSS ON SHARE
+          - Problem: Jab sender local Polaroid photo, Voice Note ya Custom MP3
+            upload karta hai aur link copy karta hai, toh `blob:` URLs share
+            link mein nahi jaate (recipient ko blank/default dikhta hai).
+          - Action: Ya toh Share tab mein clear warning badge dikhayein ("Local
+            media won't sync without Cloud"), ya choti images ko compressed
+            WebP data-URL / Cloud upload ke through sync karein.
+
+  [REM-3] UNIFY LEGACY BUTTON CLASSES & UNUSED CSS IN `globals.css` (979 lines)
+          - Legacy `.btn-pill-pink` / mixed button styles ko `.btn-surprise-pill`
+            system mein merge karein aur unused keyframes/classes hataayein.
+
+  [REM-4] REMOVE `sunny.txt` FROM ROOT BEFORE PRODUCTION DEPLOY
+          - Deploy se pehle `sunny.txt` ko `docs/ROADMAP.md` mein move karein
+            ya `.gitignore` mein daalein.
+
+
+  3. EXISTING FEATURES TO IMPROVE (Polish & UX)
+  ------------------------------------------------------------------------------
+
+  [IMP-1] TRUE 1:1 FINGER-DRAG CAKE SLICING (`Screen4CakeCutting.jsx`)
+          - Abhi threshold cross hote hi fixed animation chalti hai; knife aur
+            3D wedge cutout ko finger/mouse drag ke saath 1:1 smooth sync karein.
+
+  [IMP-2] EMBED POLAROID PHOTOS + WAX SEAL IN KEEPSAKE PNG (`Screen8Finale.jsx`)
+          - Downloadable Keepsake PNG mein user ki uploaded Polaroid thumbnails
+            aur sender signature/wax seal bhi render karein.
+
+  [IMP-3] SMOOTH DUAL-LAYER SLIDE CROSSFADE + KEYBOARD NAVIGATION
+          - `goToStep` ke 260ms fade-out jump ko smooth cross-dissolve banayein,
+            aur Polaroid Lightbox + Slides ke liye `ArrowLeft`/`ArrowRight`/`Esc`
+            keyboard support add karein.
+
+  [IMP-4] MOBILE TOUCH & SAFE-AREA POLISH
+          - Mobile browsers par cake drag aur scratch card rub karte waqt
+            accidental pull-to-refresh (`touch-action: none` / `overscroll-behavior`)
+            aur bottom notch overlap (`100dvh` + `safe-area-inset-bottom`) fix karein.
+
+  [IMP-5] ACCESSIBILITY (`prefers-reduced-motion`) & PERFORMANCE
+          - Reduced-motion preference wale users ke liye heavy sparkles/confetti
+            auto-tone-down karein, aur `public/*.webp` images par proper lazy/
+            priority loading optimize karein.
+
+================================================================================
+  V6 — CREATIVE MAGIC, DELIGHTFUL EASTER EGGS & FRESH EXPERIENCES
+  Planning Only — Zero Code Implemented
+================================================================================
+
+  1. EXTRA FRESH & CREATIVE NEW FEATURES (Out-of-the-Box Ideas)
+  ------------------------------------------------------------------------------
+
+  [V6-1] BIRTHDAY TIME CAPSULE ("OPEN ON YOUR NEXT BIRTHDAY" LOCKBOX)
+         - Concept: Slide 8 (Finale) par ek optional "Write to Future Me 🕰️"
+           mini card ho. Recipient apne agle birthday ke liye ek secret goal
+           ya prediction likhe, aur app ek locked Time Capsule link + PNG
+           receipt generate kare jo next year ki date par unlock hoga!
+         - Vibe: Emotional + memorable — sirf aaj ka gift nahi, agle saal ke
+           liye bhi ek surprise!
+
+  [V6-2] 3D HOLOGRAPHIC FOIL & GYROSCOPE TILT CARDS
+         - Concept: Slide 1 Envelope, Slide 6 Polaroids, aur Slide 8 Golden
+           Scratch Card par subtle 3D mouse-tilt / mobile gyroscope parallax
+           + rainbow holographic shimmer effect lagayein.
+         - Vibe: Physical luxury greeting card / collectible card jaisa feel!
+
+  [V6-3] BIRTHDAY FORTUNE COOKIE / PINATA CRACK (3-Tap Surprise)
+         - Concept: Slide 3 ya Slide 8 par ek cute Birthday Fortune Cookie 🥠
+           ya Mini Piñata ho — 3 baar tap karne par woh crack ho aur andar se
+           ek personalized lucky number, fun prophecy ("Plot twist: This year
+           is your best era yet!"), aur candy confetti nikle.
+
+  [V6-4] HIDDEN SECRET EASTER EGGS ("Tap the Moon / Teddy's Nose")
+         - Concept: Slide 2 ke Moon par double-tap karne ya Slide 3/8 ke Teddy
+           par 3 baar tap karne se ek secret blush animation + hidden mini note
+           pop ho: "Pssst! You found the secret hug! — {Sender}"
+
+  [V6-5] "THE {NAME} TIMES" — RETRO BIRTHDAY NEWSPAPER FRONT PAGE
+         - Concept: Keepsake PNG ke saath ek 2nd creative poster template:
+           vintage newspaper style front page!
+           Headline: "BREAKING: {RecipientName} OFFICIALLY TURNS ICONIC!"
+           Sub-sections: Polaroid photo as "Front Page Photo", Weather: "100%
+           Chance of Cake", aur Sender ka quote as "Editorial Note".
+
+  [V6-6] SWIPEABLE "10 REASONS YOU'RE SPECIAL" MINI CARD STACK
+         - Concept: Slide 6 ya Slide 7 se pehle ek cute stacked card deck
+           (Tinder/flashcard style) jisme sender 3–10 short inside jokes ya
+           reasons likh sake — recipient har card ko swipe/tap karke flip kare!
+
+  [V6-7] WEB AUDIO COZY AMBIENT SOUNDSCAPE MIXER
+         - Concept: Music Box melody ke saath zero-MP3 Web Audio synthesized
+           ambient mood toggles:
+           * 🌧️ Soft Rain (filtered pink noise)
+           * 🔥 Cozy Fireplace Crackle
+           * 🎉 Mini Party Cheer (when blowing candles / slicing cake)
+
+
+  2. CREATIVE POLISH & CODEBASE IMPROVEMENTS
+  ------------------------------------------------------------------------------
+
+  [V6-IMP1] LIVE INK-FLOW / TYPEWRITER LETTER REVEAL (`Screen7Letter.jsx`)
+            - Letter ek saath static dikhne ke bajaye softly paragraph-by-
+              paragraph fade/typewrite ho (with "Show Full Letter ⏩" skip
+              button taaki patience na toote).
+
+  [V6-IMP2] POLAROID STICKER & DOODLE STAMPS (`Screen6Memories.jsx`)
+            - Har Polaroid ke corner par cute optional sticker stamp choose
+              karne ka option: [🎂] [💖] [⭐ Core Memory] [👯 Bestie] [🔥 Iconic].
+
+  [V6-IMP3] CURSOR FIREFLIES & SHOOTING STAR TRAILS (Slide 2 & Slide 5)
+            - Night sky slides par cursor/finger move karne par golden firefly
+              glow + occasional shooting star sky mein cross kare.
+
+  [V6-IMP4] CODE QUALITY & LINT CLEANUP (`page.js`, `Screen4CakeCutting.jsx`)
+            - `npm run lint` ke 3 pre-existing React hooks/purity errors
+              (`setProfiles` in effect, `Date.now()` in render, `stopMic()` in
+              effect) fix karna + `page.js` (1,590+ lines) aur `AdminStudio.jsx`
+              (1,390+ lines) ko clean custom hooks & tab subcomponents mein split
+              karna.
+
+  [V6-IMP5] TRUE CROSS-DISSOLVE SLIDE TRANSITIONS
+            - `goToStep` ke fade-out gap ki jagah smooth overlapping crossfade
+              lagana taaki Slide 1 -> Slide 2 (Dark Room) aur Slide 4 -> Slide 5
+              cinematic lagein.
+
+================================================================================
+  V7 — FRESH DESIGN SYSTEM, NEXT-LEVEL CREATIVITY & EXPERIENTIAL FEATURES
+  Planning Only — Zero Code Implemented
+================================================================================
+
+  1. NEW & FRESH DESIGN CONCEPTS (Visual & Aesthetic Upgrades)
+  ------------------------------------------------------------------------------
+
+  [V7-DES1] "BOUTIQUE SCRAPBOOK / PAPER-CRAFT" DEPTH & TEXTURES
+            - Design Idea: Flat pastel backgrounds ke saath subtle tactile
+              paper-grain overlay, torn-paper edges, washi-tape strips, aur
+              pressed-flower SVG accents add karein.
+            - Result: App bilkul ek handmade luxury scrapbook jaisa lagega!
+
+  [V7-DES2] AURORA MESH & GLASSMORPHISM V2 THEME PRESETS
+            - Design Idea: 2 brand-new visual moods:
+              * "🌌 Northern Lights" (animated soft aurora gradient + frosted
+                translucent glass cards)
+              * "📼 Retro 90s Polaroid" (warm Kodak-film cream, typewriter mono
+                headers, aur vintage stamp badges)
+
+  [V7-DES3] CINEMATIC "CHAPTER RIBBON" PROGRESS BAR
+            - Design Idea: Top dots ke bajaye ek sleek mini chapter pill:
+              `Chapter 4 of 8 • Make a Wish ✨` with subtle progress ring/fill
+              aur slide-specific accent color!
+
+  [V7-DES4] DYNAMIC TIME-OF-DAY GREETING & SKY SYNC
+            - Design Idea: Recipient jis time par link khole (morning, sunset,
+              midnight), Slide 1 & Slide 2 ka greeting aur sky tint auto-adapt
+              ho: "A midnight birthday surprise for Aarav 🌙" vs "A sunny
+              morning surprise ☀️".
+
+
+  2. BRAND NEW FRESH FEATURES (High-Creativity & Memorable)
+  ------------------------------------------------------------------------------
+
+  [V7-NEW1] VINYL RECORD / CASSETTE TAPE MIXTAPE PLAYER (Slide 3 or 7)
+            - Concept: Ek rotating cute pastel Vinyl Record ya Retro Cassette
+              player jisme sender 3–5 song titles + dedication lines ("Track 1:
+              Our Roadtrip Song") add kar sake — record spin ho aur play/pause
+              par tonearm move kare!
+            - Visualization:
+                +-------------------------------------+
+                |   (( 💿 ))   "Aarav's Bday Mix"     |
+                |   Side A • Track 01: Late Night     |
+                |   [⏮]  [ ▶ Spin ]  [⏭]             |
+                +-------------------------------------+
+
+  [V7-NEW2] "SPIN THE BIRTHDAY WHEEL" MINI SURPRISE (Slide 3 or 8)
+            - Concept: Ek colorful pastel prize wheel jise recipient spin kare
+              aur 6 cute treats mein se ek jeete:
+              [Free Boba 🧋] [Movie Pick 🎬] [Long Hug 🤗] [Ice Cream 🍦]
+              [No Chores Day 👑] [Mystery Gift 🎁] — Admin slices edit kar sake!
+
+  [V7-NEW3] INTERACTIVE CONSTELLATION NAME SKY (Slide 2 or Slide 5)
+            - Concept: Night sky mein twinkling stars recipient ke naam ke
+              initials/constellation shape mein connect hon — tap karne par
+              golden constellation lines glow karein!
+
+  [V7-NEW4] "JAR OF 52 SMILES" / DAILY COMPLIMENT SHUFFLER (Slide 8)
+            - Concept: Ek glowing glass "Wish Jar 🫙" jise tap/shake karne par
+              har baar ek naya sweet note ya inside joke slip bahar aaye!
+
+  [V7-NEW5] HANDWRITTEN SIGNATURE / DOODLE PAD (Slide 8 Thank-You)
+            - Concept: Sirf text WhatsApp reply ke bajaye recipient screen par
+              apni finger/mouse se ek cute heart ya "Thank You!" doodle draw
+              karke PNG download ya Keepsake card par stamp kar sake!
+
+  [V7-NEW6] BIRTHDAY AGE & MILESTONE FUN-FACT TICKER (Slide 3 / Finale)
+            - Concept: Birth year daalne par fun celebratory stats:
+              "22 Orbits Around the Sun ☀️ • ~8,035 Sunrises • 100% Iconic"
+
+  [V7-NEW7] "SHAKE PHONE TO BURST CONFETTI" (Mobile Accelerometer)
+            - Concept: `DeviceMotionEvent` use karke phone shake karne par
+              turant rainbow confetti & sparkle chime trigger ho!
+
+
+  3. ARCHITECTURE & UX IMPROVEMENTS (Clean Code + Smooth Feel)
+  ------------------------------------------------------------------------------
+
+  [V7-IMP1] MODULARIZE `page.js` (1,600+ lines) & `AdminStudio.jsx` (1,390+ lines)
+            - `page.js` se `useConfetti`, `useCakeSwipe`, `useBirthdayDraft`,
+              aur `useAudioController` hooks alag `src/hooks/` mein extract
+              karein.
+            - `AdminStudio.jsx` ko 5 clean tab files (`DetailsTab.jsx`,
+              `AudioTab.jsx`, `ThemeTab.jsx`, `MediaTab.jsx`, `ShareTab.jsx`)
+              mein split karein taaki future features 3x fast add hon.
+
+  [V7-IMP2] TRUE CROSS-DISSOLVE TRANSITIONS (`AnimatePresence` / Dual Layer)
+            - Slide change karte waqt 260ms fade-out gap hatakar smooth
+              overlapping crossfade + subtle scale-in lagayein.
+
+  [V7-IMP3] OFFLINE PWA INSTALLABLE KEEPSAKE ("Save as App")
+            - `manifest.json` + service worker add karein taaki recipient apne
+              phone ki home screen par is birthday gift ko ek mini app ki tarah
+              save rakh sake!
+
+  [V7-IMP4] INTERACTIVE "ONBOARDING HINT" TOOLTIPS
+            - Pehli baar Slide 3 (Balloons/Teddy), Slide 4 (Knife drag), aur
+              Slide 8 (Scratch card) par subtle pulsing micro-hint dikhe jo
+              first interaction ke baad auto-hide ho jaye.
+
+================================================================================
+  V8 — SLIDE 1 (ENVELOPE) FRESH IDEAS, CREATIVITY & IMPROVEMENTS
+  Target: `src/components/screens/Screen1Envelope.jsx`
+  Planning Only — Zero Code Implemented
+================================================================================
+
+  1. NEW FRESH FEATURES FOR SLIDE 1 (First Impression Magic)
+  ------------------------------------------------------------------------------
+
+  [S1-NEW1] INTERACTIVE WAX SEAL BREAK & PULL-OUT CARD ANIMATION
+            - Concept: Seedhe click karne ke bajaye envelope ke beech ek
+              glossy 3D crimson/gold **Wax Seal** (`♥`) ho:
+              "Tap or Hold 1s to Break the Seal"
+            - Visual Flow:
+              Seal break hote hi envelope ka flap upar khule aur andar se ek
+              glowing cream card 30px bahar slide kare, phir Slide 2 mein
+              smoothly transition ho!
+
+  [S1-NEW2] VINTAGE POSTAGE STAMP & SPECIAL DELIVERY POSTMARK
+            - Concept: Envelope ke top-right corner par ek custom perforated
+              Postage Stamp (`🎂` + `{birthdayDate}`) aur curved ink postmark:
+              "SPECIAL DELIVERY • PRIORITY LOVE MAIL • FROM {senderName}"
+            - Vibe: Bilkul ek real handwritten gift letter receive karne jaisa
+              personal feel!
+
+  [S1-NEW3] 3D ENVELOPE TILT + HOLOGRAPHIC GOLD FOIL SHIMMER
+            - Concept: Cursor/finger move karne par envelope smoothly 3D
+              perspective mein tilt ho (`rotateX / rotateY`) aur uspar ek
+              soft golden-pink foil light sweep kare.
+
+  [S1-NEW4] "SHAKE / PEEK INSIDE" MINI TEASER INTERACTION
+            - Concept: Envelope ke side mein ek tiny `"Shake to Peek 👀"`
+              badge ho — tap karne par envelope wiggle kare, andar se 4-5
+              tiny floating hearts/sparkles niklein, aur ek cute teaser line
+              show ho: "Something sweet is waiting inside..."
+
+  [S1-NEW5] SYNTHESIZED PAPER-RUSTLE + ENVELOPE UNSEAL SOUND
+            - Concept: Web Audio API (`musicBox.js`) mein ek soft crisp
+              paper-slide sound (`playPaperRustle()`) add karein jo envelope
+              open karte hi bajta hai (zero extra MP3!).
+
+  [S1-NEW6] OPTIONAL "SECRET DATE UNLOCK" ON THE ENVELOPE
+            - Concept: Sender Admin Studio se optional 1-tap toggle kar sake:
+              "Lock Envelope with Birthday Day (e.g. 28)" — recipient apna
+              birth date tap karke seal unlock kare!
+
+
+  2. DESIGN & CREATIVE IMPROVEMENTS FOR SLIDE 1
+  ------------------------------------------------------------------------------
+
+  [S1-IMP1] FLOATING PETALS & WARM BREATHING AURA BEHIND ENVELOPE
+            - Envelope ke peeche soft animated radial glow + 6-8 slow-drifting
+              pastel petals / golden sparkles add karein taaki Slide 1 static
+              na lage.
+
+  [S1-IMP2] HANDWRITTEN "FROM {SENDER}" RIBBON TAG ON ENVELOPE
+            - Abhi sirf `"For {recipientName} ✨"` badge hai. Iske saath ek
+              chhota slanted kraft/pastel tag lagayein:
+              `From: {senderName} 💌` taaki recipient ko turant pata chale kisne
+              bheja hai!
+
+  [S1-IMP3] ZERO-SCROLL MOBILE FIT & MICRO-TYPOGRAPHY POLISH
+            - Chhoti phone screens par heading, envelope (`w-[250px] sm:w-[320px]`),
+              aur 3D stitched button ek hi viewport mein bina vertical scroll
+              ke perfectly centered rahein.
+
+  [S1-IMP4] ENVELOPE STYLE PICKER IN ADMIN STUDIO
+            - Admin Media/Theme tab mein Slide 1 ke liye 3 envelope moods:
+              [🌸 Floral Cream] [💜 Lavender Velvet] [🌙 Midnight Gold Seal]
+
+================================================================================
+  V9 — SHORT SHARE LINK, CREATIVE INVITE MESSAGES & FLEXIBLE MUSIC TRIMMER
+  Planning Only — Zero Code Implemented
+================================================================================
+
+  1. SHARE LINK ISSUES & HOW TO MAKE THE LINK SMALL
+  ------------------------------------------------------------------------------
+
+  [V9-LINK1] CURRENT ISSUE IN `page.js` (`getShareUrl`)
+             - Abhi `btoa(encodeURIComponent(JSON.stringify(payload)))` use hota
+               hai. `encodeURIComponent` har space, newline aur emoji ko `%XX`
+               mein bada kar deta hai, aur phir `btoa()` size ko 33% aur
+               badha deta hai — isliye link 600–1,400+ chars lamba ho jaata
+               hai aur WhatsApp par messy lagta hai.
+             - Saath hi agar app `localhost:3000` par chal raha ho aur user
+               WhatsApp par link share kare, toh doosre ke phone par link open
+               nahi hota (jab tak deployed URL ya LAN IP set na ho).
+
+  [V9-LINK2] SOLUTION A — ZERO-BACKEND COMPRESSED URL-SAFE HASH (40–65% SMALLER)
+             - `encodeURIComponent` + `btoa` ki jagah native browser
+               `CompressionStream("deflate-raw")` (ya `lz-string` URL-safe
+               Base64url `-_` bina `=` padding ke) use karein.
+             - Sirf non-default fields encode karein aur `\n\n` ko compact
+               separator se replace karein.
+             - Result: 1,000 char ka link seedhe ~350–450 chars par aa jayega
+               bina kisi server/DB ke!
+
+  [V9-LINK3] SOLUTION B — ULTRA-SHORT `/w/[id]` LINK (25 CHARS, BEST FOR WHATSAPP)
+             - Next.js Route Handler `POST /api/wish` + Cloud KV / Supabase /
+               Vercel Blob add karein jo poora wish payload save karke ek tiny
+               6-char ID return kare:
+               `https://yoursite.com/w/aarav9` (sirf ~30 chars!).
+             - Bonus: Isse uploaded Polaroid photos, Voice Note, aur Custom MP3
+               bhi recipient ke phone par 100% transfer honge!
+
+  [V9-LINK4] LOCALHOST & LINK SAFETY CHECK IN SHARE TAB
+             - Agar URL `localhost` ya `127.0.0.1` hai, toh Share tab mein ek
+               clear tip dikhe: "Deploy to Vercel or set your LAN IP below so
+               this link opens on your friend's phone."
+
+
+  2. CREATIVE SHARE MESSAGES (Upgrading `handleShareWhatsApp`)
+  ------------------------------------------------------------------------------
+
+  [V9-MSG1] CURRENT ISSUE
+            - Abhi `handleShareWhatsApp` mein ek hi fixed plain text hai:
+              "🎉 Hey {Name}! A special birthday surprise has been created..."
+
+  [V9-MSG2] CREATIVE MESSAGE TEMPLATES + EDITABLE INVITE COMPOSER
+            - Admin Share Tab mein **Invite Message Style Pills** + editable
+              textarea add karein (with `{link}` auto-attached):
+              * 💌 **Sweet & Cozy:**
+                "✨ Psst {Name}... Maine tumhare liye ek chhota sa birthday
+                surprise banaya hai 🎂💌 Lights off karke open karna: {link}"
+              * 🕵️ **Mystery / Suspense:**
+                "🎁 Do NOT open this without smiling! A secret birthday gift
+                from {Sender} is waiting for you, {Name} ✨👇 {link}"
+              * 🥳 **Bestie Hype:**
+                "🚨 BIRTHDAY ALERT! {Name}, aaj tumhara din hai 🎂🔥 Yeh
+                mini surprise abhi check karo: {link}"
+              * 🌙 **Midnight Reveal:**
+                "🌙 Happy Birthday {Name}! Ghadi mein 12 bajte hi apna
+                special surprise unseal karo ✨🕯️ {link}"
+            - Ek **"Copy Full Invite (Message + Link)"** button bhi ho taaki
+              WhatsApp, Instagram DM, ya Telegram kahin bhi 1-tap paste ho!
+
+
+  3. FLEXIBLE MUSIC DURATION & CUSTOM TRIMMER (30s, 60s, 1m30s, 2m, Custom)
+  ------------------------------------------------------------------------------
+
+  [V9-MUS1] CURRENT ISSUE IN `page.js` & `AdminStudio.jsx`
+            - `page.js` line 72 par `const [trimWindow] = useState(15);`
+              hardcoded **15 seconds** par locked hai — user duration badha
+              ya custom edit nahi kar sakta!
+
+  [V9-MUS2] DURATION PRESET PILLS + CUSTOM START/END EDITOR
+            - `trimWindow` ko editable state banayein (`useState(30)` default)
+              aur Audio Tab mein duration selector pills add karein:
+              `[30s]` `[60s (1m)]` `[90s (1m 30s)]` `[120s (2m)]` `[Full]` `[Custom]`
+            - **Custom Edit Mode:**
+              * Start Time (`mm:ss` / slider) + End Time (`mm:ss` / slider) ya
+                exact duration seconds input (e.g. `15s` se `180s` tak), jo
+                automatically `audioDuration` ke andar clamp ho.
+              * Visual 24-bar waveform highlight dynamically selected
+                `trimStart` aur `trimStart + trimWindow` ke hisaab se range
+                highlight kare!
+              * Preview & background loop playback exact `trimStart` se
+                `trimStart + trimWindow` tak smoothly loop kare.
+
+================================================================================
+  V10 — FULL ADMIN GOD-MODE CONTROL (ADD / REMOVE / REORDER ANY COMPONENT)
+  Planning Only — Zero Code Implemented
+================================================================================
+
+  1. MASTER SLIDE MANAGER (Enable / Disable / Reorder Any Slide 1–8)
+  ------------------------------------------------------------------------------
+
+  [V10-SLIDE1] SLIDE ON/OFF & REORDERING (`enabledSlides` + `slideOrder`)
+               - Abhi sirf `skipMemoriesSlide` (Slide 6) toggle hota hai.
+               - Naya **🧩 Layout / Controls Tab** Admin Studio mein hoga jahan
+                 Admin har slide (1 se 8) ko:
+                 * **ON / OFF** toggle kar sake (e.g. Slide 2 Dark Room ya Slide 4
+                   Cake hata kar direct short 3-slide surprise bana de).
+                 * **↑ / ↓ Reorder** kar sake (e.g. Memories ko Cake se pehle
+                   dikha sake).
+               - **1-Click Flow Presets:**
+                 * `[Full 8-Slide Magic]` (Default)
+                 * `[Quick 3-Slide Card]` (Envelope → Cake → Finale)
+                 * `[Memories & Letter Only]` (Envelope → Polaroids → Letter → Finale)
+
+
+  2. PER-SLIDE COMPONENT TOGGLES ("Kya Add Karein, Kya Remove Karein")
+  ------------------------------------------------------------------------------
+
+  [V10-C1] SLIDE 1 (ENVELOPE) CONTROLS:
+           - Toggle ON/OFF:
+             [✓] Vintage Postage Stamp    [✓] "From: {Sender}" Ribbon Tag
+             [✓] Interactive Wax Seal     [✓] "Shake to Peek" Button
+             [✓] Time-of-Day Greeting     [✓] Floating Petals & Glow Aura
+           - Editable Custom Heading / Teaser text.
+
+  [V10-C2] SLIDE 2 (DARK ROOM) CONTROLS:
+           - Toggle ON/OFF:
+             [✓] Constellation Name Sky   [✓] Sleeping Moon + Secret Note
+             [✓] Hanging Edison Bulb      [✓] Sleepy Teddy (`Zzz`)
+           - Editable Dark-Room Heading & Subtitle.
+
+  [V10-C3] SLIDE 3 (PARTY ROOM) CONTROLS:
+           - Toggle ON/OFF:
+             [✓] Pop Balloons Mini-Game   [✓] Party Selfie Photo Booth
+             [✓] Interactive Gift Box     [✓] Fairy Lights Garland
+             [✓] Bunny Popper Companion
+           - **Custom Content Editor:**
+             * 3 Pop-Balloon ke custom compliment labels edit karne ka box!
+
+  [V10-C4] SLIDE 4 (CAKE CUTTING) CONTROLS:
+           - Toggle ON/OFF:
+             [✓] Mic Blow-Out Button      [✓] 1-by-1 Candle Click
+             [✓] Cake Knife Slice         [✓] Cake Topper Banner
+           - Candle Count selector (`1` to `5` candles).
+
+  [V10-C5] SLIDE 5 (MAKE A WISH) CONTROLS:
+           - Toggle ON/OFF:
+             [✓] Wish Sky Lantern Input   [✓] Rising Wish Stars
+             [✓] Praying Teddy Stage
+
+  [V10-C6] SLIDE 6 (MEMORIES) CONTROLS:
+           - Toggle ON/OFF:
+             [✓] Photo Filter Bar         [✓] Corner Stickers (`🎂 💖 ⭐`)
+             [✓] Guest Device Photo Upload[✓] 3D Hover Tilt
+           - Har Polaroid ke liye custom sticker picker + 2–6 cards add/remove.
+
+  [V10-C7] SLIDE 7 (LETTER) CONTROLS:
+           - Toggle ON/OFF:
+             [✓] Ink-Flow Progressive Reveal   [✓] Wax Seal Badge
+             [✓] Voice Greeting Player         [✓] Corner Stars & Ribbons
+
+  [V10-C8] SLIDE 8 (FINALE) CONTROLS:
+           - Toggle ON/OFF (Har ek widget individually remove/add ho sake):
+             [✓] Golden Scratch Gift Card [✓] Tap-to-Launch Fireworks
+             [✓] Thank-You WhatsApp Hug   [✓] Keepsake PNG Button
+             [✓] Story 9:16 PNG Button    [✓] Newspaper Times PNG Button
+             [✓] Fortune Cookie (3-Tap)   [✓] Time Capsule Modal
+             [✓] Bonus Strip: [Wheel] [Jar] [Vinyl] [Doodle]
+           - **Custom Content Editors for Finale:**
+             * Spin Wheel ke 6 prizes edit karne ke inputs!
+             * Jar of Smiles ke custom notes add/delete karne ki list!
+             * Fortune Cookie ke custom prophecies edit karne ka option!
+
+
+  3. GLOBAL EFFECTS & UI CONTROLS
+  ------------------------------------------------------------------------------
+
+  [V10-G1] GLOBAL VISUAL & SOUND TOGGLES
+           - [✓] Cursor Sparkles ON/OFF
+           - [✓] Confetti Intensity (`Off` / `Gentle` / `Party`)
+           - [✓] Top Progress Bar Style (`Dots + Pill` / `Minimal` / `Hidden`)
+           - [✓] Ambient Soundscape Button (`Show` / `Hide`)
+           - [✓] Shake-to-Confetti (`ON` / `OFF`)
+
+
+  4. HOW IT STAYS FAST & CLEAN (TECHNICAL ARCHITECTURE)
+  ------------------------------------------------------------------------------
+
+  [V10-TECH] COMPACT `studioConfig` OBJECT + BITMASK URL SYNC
+             - Saare toggles ek single `studioConfig` object mein rahenge
+               (with sensible defaults).
+             - Share link chhota rakhne ke liye sirf changed toggles hi
+               `sharePayload` mein save honge (aur `/w/[id]` short link
+               automatically sab kuch sync karega!).
+             - Admin Studio mein naya **🧩 Controls** tab hoga jisme har
+               slide ka clean collapsible accordion hoga + "Reset All Controls"
+               button.
+
+================================================================================
+  V11 — NEXT-WAVE CREATIVITY, FRESH DESIGN & COUNTDOWN GATE UPGRADES
+  Planning Only — Zero Code Implemented
+================================================================================
+
+  1. NEW & FRESH DESIGN CONCEPTS (Luxury Visual Polish)
+  ------------------------------------------------------------------------------
+
+  [V11-DES1] ANIMATED "FLOATING GLASS BENTO" CARDS & SHIMMER BORDERS
+             - Design: Slide 3, 5, 6, 8 ke cards par soft animated glass
+               border shimmer (`conic-gradient` rotating light edge) aur
+               ultra-soft multi-layered elevation shadows.
+             - Theme Presets V3:
+               * "☁️ Cotton Candy Cloud" (baby blue + blush pink soft sky)
+               * "🌹 Velvet Rose Noir" (deep burgundy + champagne gold ink)
+
+  [V11-DES2] INTERACTIVE "PARALLAX STARFIELD & AURORA RIBBON" BACKGROUND
+             - Design: Slide 2 (Dark Room) aur Slide 5 (Make a Wish) mein
+               3-layer parallax stars jo mouse/touch move par depth ke saath
+               shift hon, plus ek slow-flowing northern-lights ribbon.
+
+  [V11-DES3] CUSTOM ANIMATED "BIRTHDAY TICKET / BOARDING PASS" CARD (Slide 8)
+             - Design: Scratch Card ke saath ek **Vintage Golden Ticket /
+               Boarding Pass** design option (`"FLIGHT: BDAY-2026 • PASSENGER:
+               {Name} • DESTINATION: PURE HAPPINESS"`).
+
+
+  2. BRAND NEW FRESH FEATURES (High-Creativity & Emotional)
+  ------------------------------------------------------------------------------
+
+  [V11-NEW1] UPGRADED `CountdownGate.jsx` ("WAIT-TIME MAGIC")
+             - Current State: Countdown Gate abhi sirf timer dikhata hai.
+             - Fresh Upgrade:
+               * **Daily Unlocking Mini-Hints:** Jab tak countdown chal raha ho,
+                 har ghante ek chhota teaser hint unlock ho:
+                 ("Hint #1: Someone spent hours picking your photos 📸")
+               * **Mini Bubble-Wrap Pop Stress-Buster:** Wait karte waqt
+                 recipient pastel hearts/bubbles pop karke time pass kar sake!
+               * **"Notify Me / Add to Calendar (.ics)"** button taaki exact
+                 12:00 AM par reminder baje!
+
+  [V11-NEW2] "SECRET VOICE / SONG DEDICATION" JUKEBOX WITH LYRICS SYNC
+             - Concept: Slide 7 ya Slide 8 mein ek cute pastel Jukebox card
+               jisme sender 3–4 favorite lyric lines / inside-joke captions
+               timestamp ke saath dikha sake (Spotify-style lyrics card!).
+
+  [V11-NEW3] INTERACTIVE "MEMORY TIMELINE / MAP" SLIDE (Optional Slide)
+             - Concept: Polaroid photos ke saath ek vertical dotted timeline:
+               `2022: First Chai ☕` → `2024: Crazy Roadtrip 🚗` → `Today: 🎂`
+               jahan har milestone tap karne par photo + story pop ho!
+
+  [V11-NEW4] "BIRTHDAY ROAST OR SWEET COMPLIMENT" TOGGLE BOT
+             - Concept: Slide 3 ya Finale par ek cute 2-mode pill:
+               `[😇 Sweet Mode]` vs `[😈 Bestie Roast Mode]` — tap karne par
+               funny friendly roasts ya ultra-sweet compliments generate hon!
+
+  [V11-NEW5] LIVE "CANDLE WISH CERTIFICATE" PDF / PNG (Slide 5)
+             - Concept: Wish lantern bhejne ke baad ek official-looking
+               *"Certificate of Birthday Wish"* download ho jisme star
+               constellation ID, timestamp, aur sender ka wax seal ho!
+
+  [V11-NEW6] MULTI-LANGUAGE / HINGLISH MOOD SWITCHER (Admin Details)
+             - Concept: 1-click UI tone toggle:
+               `[English]` • `[Hinglish 💖]` • `[Poetic Shayari ✨]` — headings,
+               subtitles aur button labels tone ke hisaab se badal jayein!
+
+
+  3. ARCHITECTURE, PERFORMANCE & UX IMPROVEMENTS
+  ------------------------------------------------------------------------------
+
+  [V11-IMP1] SPLIT `page.js` (1,780+ lines) & `AdminStudio.jsx` (1,500+ lines)
+             - `page.js` se `useShareLink`, `useConfetti`, `useCakeSwipe`, aur
+               `useDraftStorage` custom hooks `src/hooks/` mein extract karein.
+             - `AdminStudio.jsx` ke remaining 5 tabs (`DetailsTab`, `AudioTab`,
+               `ThemeTab`, `MediaTab`, `ShareTab`) ko `ControlsTab.jsx` ki tarah
+               alag files mein modularize karein.
+
+  [V11-IMP2] TRUE CROSS-DISSOLVE SLIDE TRANSITIONS + SWIPE GESTURE
+             - Mobile par left/right swipe se slides navigate karne ka touch
+               gesture + overlapping smooth crossfade transition.
+
+  [V11-IMP3] PERSISTENT CLOUD WISH STORE (Vercel KV / Supabase)
+             - Abhi `/api/wish` temp disk + memory store use karta hai (jo local
+               dev ke liye instant hai, par serverless production mein reset ho
+               sakta hai). Production deploy par Vercel KV / Upstash Redis /
+               Supabase plug-in karne se `/w/[id]` links permanent ho jayenge!
+
+  [V11-IMP4] DYNAMIC WHATSAPP OPENGRAPH BANNER (`src/app/w/[id]/opengraph-image.js`)
+             - Jab koi `/w/aarav9` link WhatsApp par bheje, toh link ke upar
+               automatically recipient ke naam aur theme color ke saath ek
+               custom pastel preview card dikhe!
+
+================================================================================
+  V12 — 10x4 MEGA ROADMAP: FRESH IDEAS, FEATURES, DESIGN & ZERO-LAG 60FPS
+  Planning Only — Zero Code Implemented
+================================================================================
+
+  1. 10 EXTRA FRESH NEW IDEAS & CREATIVITY
+  ------------------------------------------------------------------------------
+
+  [IDEA-01] "YEAR IN NUMBERS" BIRTHDAY INFOGRAPHIC (Slide 3 / Slide 8)
+            - Birth year daalte hi automatic fun stats:
+              "22 Orbits Around the Sun • ~8,035 Sunrises • ~260M Heartbeats"
+  [IDEA-02] "OPEN WHEN..." MINI ENVELOPE STACK (Slide 7 / Slide 8)
+            - 3 chhote extra envelopes: "Open when you're sad", "Open when
+              you need a laugh", "Open when you miss me".
+  [IDEA-03] HIDDEN "FIREFLY CATCHER" MINI-GAME ON SLIDE 2
+            - Night sky mein 5 glowing fireflies udti hon — catch karne par
+              bonus golden confetti & secret compliment mile!
+  [IDEA-04] "CUSTOM CAKE FLAVOR + TOPPING BUILDER" FOR RECIPIENT
+            - Recipient khud cake par 1 tap se extra strawberries, sprinkles,
+              ya choco chips add kar sake before slicing!
+  [IDEA-05] "BIRTHDAY PLAYLIST DEDICATION" WITH SPOTIFY/YT EMBED CARD
+            - Admin ek Spotify/YouTube track link paste kare jo Slide 7 par
+              clean mini music-card ke roop mein dikhe.
+  [IDEA-06] "GROUP FRIENDS SIGNATURE WALL" (Corkboard Sticky Notes)
+            - 5–10 friends apna short wish + selfie sticky-note par sign karein.
+  [IDEA-07] "VOICE-CHANGER FUN GREETING" (Helium / Echo / Warm Radio)
+            - Voice Greeting record karne ke baad Web Audio se cute Helium ya
+              Cozy Vinyl filter toggle!
+  [IDEA-08] "SECRET MORSE / HEARTBEAT VIBRATION" ON SLIDE 1
+            - Wax seal hold karne par phone `navigator.vibrate([80,90,80,400])`
+              se ek real heartbeat pulse feel karwaye!
+  [IDEA-09] "MEMORY QUIZ" BEFORE UNLOCKING LETTER (2-3 Inside-Joke MCQs)
+            - Sahi answer dene par confetti aur sweet reaction, phir Letter!
+  [IDEA-10] "SURPRISE REPLAY REEL" (Auto-Play Slideshow Mode)
+            - Ek "▶ Play Movie Mode" button jo bina click kiye smoothly har
+              slide ko 4-second cinematic slideshow ki tarah play kare!
+
+
+  2. 10 BRAND NEW INTERACTIVE FEATURES
+  ------------------------------------------------------------------------------
+
+  [FEAT-01] CLOUD PERSISTENCE (`/api/wish` + Vercel KV / Supabase + Blob)
+            - Permanent `/w/id` short links + real cross-device photo/voice/MP3!
+  [FEAT-02] DYNAMIC PER-WISH OPENGRAPH IMAGE (`/w/[id]/opengraph-image.js`)
+            - WhatsApp preview card mein recipient ka actual naam & theme!
+  [FEAT-03] LYRICS-SYNC BIRTHDAY JUKEBOX (Slide 7)
+            - Song lines with cute timestamped inside-joke captions.
+  [FEAT-04] INTERACTIVE MEMORY TIMELINE (Slide 6 Alternate View)
+            - Polaroids ko Grid ya Vertical Story Timeline mein switch karna.
+  [FEAT-05] MULTI-LANGUAGE / HINGLISH / SHAYARI UI TONE SWITCHER
+            - 1-click UI copy switch: `[English]` `[Hinglish]` `[Shayari]`.
+  [FEAT-06] "PASS THE TORCH / MAKE ONE BACK" CTA ON FINALE
+            - Recipient 1 tap mein apna khud ka birthday surprise creator khol
+              sake (`?admin=1`) taaki viral loop bane!
+  [FEAT-07] CUSTOMIZABLE SLIDE-BY-SLIDE BACKGROUND MUSIC MOOD
+            - Har slide par alag tempo/chime ya seamless crossfade audio.
+  [FEAT-08] COLLAGE WALLPAPER DOWNLOAD (1080x1920 + Desktop 1920x1080)
+            - Sabhi Polaroids + Wish + Teddy ka HD phone lockscreen wallpaper!
+  [FEAT-09] GIFT VOUCHER REDEMPTION RECEIPT ("Mark as Claimed ✓")
+            - Recipient voucher scratch karne ke baad "Claim Now 🎟️" dabaye
+              toh ek stamped "CLAIMED" seal lag jaye + WhatsApp par auto-ping!
+  [FEAT-10] PWA OFFLINE INSTALL ("Save Gift to Home Screen")
+            - `manifest.json` + service worker taaki gift app hamesha offline
+              bhi khul sake.
+
+
+  3. 10 FRESH DESIGN & VISUAL CONCEPTS
+  ------------------------------------------------------------------------------
+
+  [DES-01] BOUTIQUE WASHI-TAPE & TORN-PAPER SCRAPBOOK EDGES
+           - Polaroids aur Letter ke corners par diagonal pastel washi tape.
+  [DES-02] ANIMATED CONIC-GRADIENT SHIMMER BORDERS ON CARDS
+           - Soft rotating pastel light border on hero cards (zero-clutter).
+  [DES-03] 3-LAYER PARALLAX STARFIELD ON NIGHT SLIDES (Slide 2 & Slide 5)
+           - Mouse/tilt par stars alag-alag speed se depth mein move hon.
+  [DES-04] CUSTOM ANIMATED ENVELOPE FLAP OPENING (CSS 3D `rotateX(-180deg)`)
+           - Slide 1 par envelope flap physically upar fold hokar card nikale.
+  [DES-05] GLASSMORPHISM V2 FLOATING CHAPTER DOCK (Bottom Pill Option)
+           - Top dots ke saath optional frosted bottom mini-dock.
+  [DES-06] 2 EXTRA LUXURY THEMES:
+           - `🌊 Ocean Breeze` (aqua + pearl) & `🍁 Autumn Maple` (warm terracotta).
+  [DES-07] HAND-DRAWN SVG DOODLE DIVIDERS & SPARKLE UNDERLINES
+           - Headings ke neeche animated SVG brush-stroke underline draw ho.
+  [DES-08] CUSTOM STAMPED WAX SEAL INITIALS
+           - Wax seal par sirf `♥` ke bajaye `{SenderInitial}` (e.g., `R`)!
+  [DES-09] POLAROID FILM-STRIP & INSTAX BORDER VARIANTS
+           - Admin Theme mein Polaroid frame style: `[Classic White]`
+             `[Black Instax]` `[Pastel Checkered]`.
+  [DES-10] CINEMATIC LETTERBOX CURTAIN REVEAL ON SLIDE 1 -> SLIDE 2
+           - Smooth overlapping cross-dissolve + subtle zoom-in transition.
+
+
+  4. 10 ZERO-LAG PERFORMANCE & 60FPS OPTIMIZATIONS
+  ------------------------------------------------------------------------------
+
+  [LAG-01] LAZY-LOAD HEAVY COMPONENTS (`next/dynamic`)
+           - `AdminStudio`, `ControlsTab`, `FinaleExtrasModal`, aur `qrDesigner`
+             ko `dynamic(..., { ssr: false })` se load karein taaki recipient ka
+             initial JS bundle 40–55% chhota aur instant open ho!
+  [LAG-02] SPLIT `page.js` (1,780+ lines) INTO ISOLATED HOOKS & STATE
+           - Abhi `beatTick` ya `sliceProgress` update hone par poora `Home`
+             component re-render hota hai! State ko subcomponents/hooks mein
+             isolate karne se unnecessary re-renders 80% kam honge.
+  [LAG-03] REMOVE REACT STATE FROM `beatTick` (Use CSS Variable / Ref)
+           - MusicBox beat par React `setState` (`setBeatTick`) karne ke bajaye
+             ek DOM CSS variable (`--beat-scale`) ya `requestAnimationFrame`
+             use karein — 0 React re-renders during music playback!
+  [LAG-04] HARDWARE-ACCELERATED GPU TRANSFORMS ONLY (`transform`, `opacity`)
+           - Animations mein `top/left/width/height` ki jagah sirf `transform`
+             aur `opacity` + `will-change: transform` use karein.
+  [LAG-05] PAUSE OFF-SCREEN CANVAS LOOPS (`CursorSparkles` & `Confetti`)
+           - Jab koi particle active na ho (ya tab background mein ho via
+             `document.visibilityState`), `requestAnimationFrame` loop ko 100%
+             stop rakhein (0% idle CPU/battery!).
+  [LAG-06] PRELOAD NEXT SLIDE IMAGES IN IDLE TIME
+           - Slide 1 open hote hi `requestIdleCallback` mein Slide 2 & 3 ke
+             `.webp` images prefetch karein taaki zero image pop-in ho.
+  [LAG-07] DEBOUNCE `localStorage` DRAFT WRITES & QR CANVAS REDRAWS
+           - Typing karte waqt har keystroke par `localStorage.setItem` aur
+             QR Canvas redraw na ho — 400ms debounce lagayein.
+  [LAG-08] VIRTUALIZE / CAP CONFETTI & FIREWORK PARTICLES ON MOBILE
+           - Mobile devices (`navigator.hardwareConcurrency <= 4` ya small
+             screen) par max particle cap `45` rakhein taaki 60FPS lock rahe.
+  [LAG-09] CLIENT-SIDE IMAGE COMPRESSION BEFORE POLAROID STATE
+           - User agar 8MB ki phone photo upload kare, toh offscreen canvas se
+             max `900px` WebP mein resize karke store karein — instant render
+             & 90% kam RAM usage!
+  [LAG-10] `content-visibility: auto` & `contain: layout paint` ON SLIDES
+           - Hidden modals/tabs par CSS containment lagayein taaki browser
+             layout thrashing zero ho.
+
+================================================================================
+  End of sunny.txt (v12)  |  Planning Only - Zero Code Implemented
+================================================================================
