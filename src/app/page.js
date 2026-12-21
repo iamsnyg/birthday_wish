@@ -6,6 +6,7 @@ import Image from "next/image";
 import { THEMES, DEFAULT_LETTER, FONT_MOODS, STUDIO_FONT_COLORS, SLIDE_LIST, INVITE_MESSAGE_TEMPLATES, DEFAULT_STUDIO_CONFIG } from "@/constants/birthdayConfig";
 import { encodeSharePayloadCompressed, encodeSharePayloadSync, decodeSharePayload } from "@/utils/shareCodec";
 import { compressImageFile } from "@/utils/imageCompress";
+import { saveCustomAudioTrack, loadCustomAudioTrack, clearCustomAudioTrack } from "@/utils/audioStore";
 import { MusicBoxEngine } from "@/utils/musicBox";
 import CursorSparkles from "@/components/effects/CursorSparkles";
 import Screen1Envelope from "@/components/screens/Screen1Envelope";
@@ -82,6 +83,9 @@ export default function Home() {
   const [shortWishId, setShortWishId] = useState("");
   const [isAudioPreviewing, setIsAudioPreviewing] = useState(false);
   const customAudioRef = useRef(null);
+  const shouldAutoResumeRef = useRef(false);
+  const savedResumeTimeRef = useRef(0);
+  const musicStateLoadedRef = useRef(false);
 
   // Admin Sidebar State
   const [isAdminOpen, setIsAdminOpen] = useState(false);
@@ -498,6 +502,117 @@ export default function Home() {
     };
   }, []);
 
+  // Restore saved custom audio (IndexedDB) & music playback state across refresh
+  useEffect(() => {
+    let cancelled = false;
+    let savedState = null;
+    try {
+      const raw = localStorage.getItem("birthday_wish_music_state_v1");
+      if (raw) savedState = JSON.parse(raw);
+    } catch {}
+
+    if (savedState && typeof savedState === "object") {
+      if (typeof savedState.trimStart === "number" && savedState.trimStart >= 0) {
+        queueMicrotask(() => setTrimStart(savedState.trimStart));
+      }
+      if (typeof savedState.trimWindow === "number" && savedState.trimWindow >= 5) {
+        queueMicrotask(() => setTrimWindow(savedState.trimWindow));
+      }
+      savedResumeTimeRef.current =
+        typeof savedState.currentTime === "number" && savedState.currentTime >= 0
+          ? savedState.currentTime
+          : savedState.trimStart || 0;
+      shouldAutoResumeRef.current = Boolean(savedState.isPlaying);
+    }
+
+    loadCustomAudioTrack().then((record) => {
+      if (cancelled) return;
+      if (record && record.blob) {
+        const restoredUrl = URL.createObjectURL(record.blob);
+        setCustomAudioUrl(restoredUrl);
+        setCustomAudioName(record.name || "Saved Custom Music");
+      } else if (shouldAutoResumeRef.current && musicBoxRef.current) {
+        // Attempt immediate resume for built-in Music Box
+        try {
+          musicBoxRef.current.start();
+          setIsPlayingMusic(true);
+          shouldAutoResumeRef.current = false;
+        } catch {}
+      }
+      musicStateLoadedRef.current = true;
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Auto-resume custom audio once restored, or on first user gesture if browser blocks autoplay
+  useEffect(() => {
+    if (!musicStateLoadedRef.current && !customAudioUrl) return;
+
+    const tryResume = () => {
+      if (!shouldAutoResumeRef.current) return;
+      if (customAudioUrl && customAudioRef.current) {
+        const audio = customAudioRef.current;
+        const target = savedResumeTimeRef.current;
+        if (target >= trimStart && target < trimStart + trimWindow) {
+          try {
+            audio.currentTime = target;
+          } catch {}
+        } else {
+          try {
+            audio.currentTime = trimStart;
+          } catch {}
+        }
+        audio
+          .play()
+          .then(() => {
+            setIsPlayingMusic(true);
+            shouldAutoResumeRef.current = false;
+          })
+          .catch(() => {
+            // Browser blocked autoplay until first interaction; listener below will resume
+          });
+      } else if (!customAudioUrl && musicBoxRef.current) {
+        musicBoxRef.current.start();
+        setIsPlayingMusic(true);
+        shouldAutoResumeRef.current = false;
+      }
+    };
+
+    tryResume();
+
+    const onFirstGesture = () => {
+      if (shouldAutoResumeRef.current) tryResume();
+    };
+    window.addEventListener("pointerdown", onFirstGesture);
+    window.addEventListener("keydown", onFirstGesture);
+    return () => {
+      window.removeEventListener("pointerdown", onFirstGesture);
+      window.removeEventListener("keydown", onFirstGesture);
+    };
+  }, [customAudioUrl, trimStart, trimWindow]);
+
+  // Persist music playback state & trim settings continuously
+  useEffect(() => {
+    if (!musicStateLoadedRef.current) return;
+    try {
+      const prevRaw = localStorage.getItem("birthday_wish_music_state_v1");
+      const prev = prevRaw ? JSON.parse(prevRaw) : {};
+      localStorage.setItem(
+        "birthday_wish_music_state_v1",
+        JSON.stringify({
+          ...prev,
+          isPlaying: isPlayingMusic,
+          trimStart,
+          trimWindow,
+          currentTime: customAudioRef.current?.currentTime || prev.currentTime || trimStart
+        })
+      );
+    } catch {}
+  }, [isPlayingMusic, trimStart, trimWindow]);
+
   // Sync melody
   useEffect(() => {
     if (musicBoxRef.current) {
@@ -509,19 +624,38 @@ export default function Home() {
   useEffect(() => {
     const audio = customAudioRef.current;
     if (!audio) return;
+    let lastPersist = 0;
     const handleTimeUpdate = () => {
       if (audio.currentTime >= trimStart + trimWindow) {
         audio.currentTime = trimStart;
       }
+      const now = Date.now();
+      if (now - lastPersist > 1500) {
+        lastPersist = now;
+        try {
+          localStorage.setItem(
+            "birthday_wish_music_state_v1",
+            JSON.stringify({
+              isPlaying: !audio.paused,
+              trimStart,
+              trimWindow,
+              currentTime: audio.currentTime
+            })
+          );
+        } catch {}
+      }
     };
-    const handleLoadedMetadata = () => {
-      setAudioDuration(Math.floor(audio.duration) || 30);
+    const syncDuration = () => {
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        setAudioDuration(Math.floor(audio.duration));
+      }
     };
+    if (audio.readyState >= 1) syncDuration();
     audio.addEventListener("timeupdate", handleTimeUpdate);
-    audio.addEventListener("loadedmetadata", handleLoadedMetadata);
+    audio.addEventListener("loadedmetadata", syncDuration);
     return () => {
       audio.removeEventListener("timeupdate", handleTimeUpdate);
-      audio.removeEventListener("loadedmetadata", handleLoadedMetadata);
+      audio.removeEventListener("loadedmetadata", syncDuration);
     };
   }, [trimStart, trimWindow, customAudioUrl]);
 
@@ -684,12 +818,17 @@ export default function Home() {
 
   const toggleMusic = () => {
     if (customAudioUrl && customAudioRef.current) {
+      const audio = customAudioRef.current;
       if (isPlayingMusic) {
-        customAudioRef.current.pause();
+        audio.pause();
         setIsPlayingMusic(false);
+        setIsAudioPreviewing(false);
       } else {
-        customAudioRef.current.currentTime = trimStart;
-        customAudioRef.current.play().then(() => setIsPlayingMusic(true)).catch(() => {});
+        if (audio.currentTime < trimStart || audio.currentTime >= trimStart + trimWindow) {
+          audio.currentTime = trimStart;
+        }
+        setIsAudioPreviewing(false);
+        audio.play().then(() => setIsPlayingMusic(true)).catch(() => {});
       }
       return;
     }
@@ -702,22 +841,37 @@ export default function Home() {
   const handleAudioUpload = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (customAudioUrl && customAudioUrl.startsWith("blob:")) {
+      URL.revokeObjectURL(customAudioUrl);
+    }
+    saveCustomAudioTrack(file);
     const url = URL.createObjectURL(file);
     setCustomAudioUrl(url);
     setCustomAudioName(file.name);
     setTrimStart(0);
+    savedResumeTimeRef.current = 0;
+    setIsAudioPreviewing(false);
     if (musicBoxRef.current) musicBoxRef.current.stop();
     setIsPlayingMusic(false);
   };
 
   const handleToggleAudioPreview = () => {
-    if (!customAudioRef.current) return;
+    const audio = customAudioRef.current;
+    if (!audio) return;
     if (isAudioPreviewing) {
-      customAudioRef.current.pause();
+      audio.pause();
       setIsAudioPreviewing(false);
+      setIsPlayingMusic(false);
     } else {
-      customAudioRef.current.currentTime = trimStart;
-      customAudioRef.current.play().then(() => setIsAudioPreviewing(true)).catch(() => {});
+      if (musicBoxRef.current) musicBoxRef.current.stop();
+      audio.currentTime = trimStart;
+      audio
+        .play()
+        .then(() => {
+          setIsAudioPreviewing(true);
+          setIsPlayingMusic(true);
+        })
+        .catch(() => {});
     }
   };
 
@@ -1202,6 +1356,11 @@ export default function Home() {
           ref={customAudioRef}
           src={customAudioUrl}
           preload="auto"
+          onLoadedMetadata={(e) => {
+            if (Number.isFinite(e.currentTarget.duration) && e.currentTarget.duration > 0) {
+              setAudioDuration(Math.floor(e.currentTarget.duration));
+            }
+          }}
           onEnded={() => {
             setIsPlayingMusic(false);
             setIsAudioPreviewing(false);

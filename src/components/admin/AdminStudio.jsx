@@ -20,6 +20,7 @@ import {
   downloadDesignerQrCard
 } from "@/utils/qrDesigner";
 import ControlsTab from "@/components/admin/ControlsTab";
+import { clearCustomAudioTrack } from "@/utils/audioStore";
 
 const SLIDES = [
   { id: 1, label: "Envelope", icon: "💌" },
@@ -710,7 +711,7 @@ export default function AdminStudio({
                     Custom Audio Upload
                   </span>
                   <p className="text-[11px] text-slate-500">
-                    Phone ya computer se apna favorite birthday song select karein aur 15s clip trim karein.
+                    Phone ya computer se apna favorite birthday song select karein aur 30s / 60s / 1m 30s / 2m / Custom clip trim karein.
                   </p>
                   <input
                     type="file"
@@ -868,8 +869,15 @@ export default function AdminStudio({
 
                     <button
                       onClick={() => {
+                        if (customAudioUrl && customAudioUrl.startsWith("blob:")) {
+                          URL.revokeObjectURL(customAudioUrl);
+                        }
+                        clearCustomAudioTrack();
                         setCustomAudioUrl(null);
                         setCustomAudioName("");
+                        setAudioDuration?.(30);
+                        setTrimStart(0);
+                        setTrimWindow?.(30);
                         setIsAudioPreviewing(false);
                         setIsPlayingMusic(false);
                       }}
