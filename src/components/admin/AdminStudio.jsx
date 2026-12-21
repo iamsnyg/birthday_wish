@@ -73,6 +73,7 @@ export default function AdminStudio({
   customAudioUrl,
   customAudioName,
   setCustomAudioUrl,
+  setSharedAudioUrl,
   setCustomAudioName,
   isAudioPreviewing,
   setIsAudioPreviewing,
@@ -874,6 +875,7 @@ export default function AdminStudio({
                         }
                         clearCustomAudioTrack();
                         setCustomAudioUrl(null);
+                        setSharedAudioUrl?.("");
                         setCustomAudioName("");
                         setAudioDuration?.(30);
                         setTrimStart(0);

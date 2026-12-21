@@ -50,8 +50,8 @@ export default function Home() {
   const [selectedFinaleTeddyImg, setSelectedFinaleTeddyImg] = useState("/ballon teady1.webp");
   const [polaroidPhotos, setPolaroidPhotos] = useState([
     { customSrc: null, caption: "that sunny picnic", bg: "#fdf2d6", rot: "-rotate-3", cropPos: "center" },
-    { customSrc: null, caption: "counting stars", bg: "#221e38", rot: "rotate-3", cropPos: "center" },
-    { customSrc: null, caption: "the great baking disaster", bg: "#fceae8", rot: "-rotate-2", cropPos: "center" },
+    { customSrc: "/memory-2.jpg", sharedUrl: "/memory-2.jpg", caption: "counting stars", bg: "#221e38", rot: "rotate-3", cropPos: "center" },
+    { customSrc: "/memory-3.jpg", sharedUrl: "/memory-3.jpg", caption: "the great baking disaster", bg: "#fceae8", rot: "-rotate-2", cropPos: "top" },
     { customSrc: null, caption: "top of the world", bg: "#f5e1f7", rot: "rotate-2", cropPos: "center" }
   ]);
   const [letterContent, setLetterContent] = useState(DEFAULT_LETTER);
@@ -74,6 +74,7 @@ export default function Home() {
 
   // Custom Audio State (Instagram style trimmer)
   const [customAudioUrl, setCustomAudioUrl] = useState(null);
+  const [sharedAudioUrl, setSharedAudioUrl] = useState("");
   const [customAudioName, setCustomAudioName] = useState("");
   const [audioDuration, setAudioDuration] = useState(30);
   const [trimStart, setTrimStart] = useState(0);
@@ -134,14 +135,53 @@ export default function Home() {
   // Wish stars
   const [wishStars, setWishStars] = useState([]);
 
+  const uploadDataUrlToServer = async (dataUrl) => {
+    try {
+      const res = await fetch("/api/media", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dataUrl })
+      });
+      if (!res.ok) return null;
+      const json = await res.json();
+      return json?.url || null;
+    } catch {
+      return null;
+    }
+  };
+
+  const uploadFileToServer = async (file) => {
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/media", { method: "POST", body: fd });
+      if (!res.ok) return null;
+      const json = await res.json();
+      return json?.url || null;
+    } catch {
+      return null;
+    }
+  };
+
   const handlePolaroidUpload = async (index, e) => {
     const file = e.target.files?.[0];
     if (!file) return;
     const compressedUrl = await compressImageFile(file);
     if (!compressedUrl) return;
     setPolaroidPhotos((prev) =>
-      prev.map((item, idx) => (idx === index ? { ...item, customSrc: compressedUrl } : item))
+      prev.map((item, idx) =>
+        idx === index ? { ...item, customSrc: compressedUrl, sharedUrl: null } : item
+      )
     );
+    // Upload to /api/media so shared links include this image
+    const serverUrl = compressedUrl.startsWith("data:")
+      ? await uploadDataUrlToServer(compressedUrl)
+      : await uploadFileToServer(file);
+    if (serverUrl) {
+      setPolaroidPhotos((prev) =>
+        prev.map((item, idx) => (idx === index ? { ...item, sharedUrl: serverUrl } : item))
+      );
+    }
   };
 
   const handlePolaroidCaption = (index, newCaption) => {
@@ -152,7 +192,7 @@ export default function Home() {
 
   const resetPolaroidPhoto = (index) => {
     setPolaroidPhotos((prev) =>
-      prev.map((item, idx) => (idx === index ? { ...item, customSrc: null } : item))
+      prev.map((item, idx) => (idx === index ? { ...item, customSrc: null, sharedUrl: null } : item))
     );
   };
 
@@ -191,16 +231,28 @@ export default function Home() {
     });
   };
 
-  const handleSaveSelfieToPolaroid = (dataUrl) => {
+  const handleSaveSelfieToPolaroid = async (dataUrl) => {
+    let targetIdx = 0;
     setPolaroidPhotos((prev) => {
       const emptyIdx = prev.findIndex((p) => !p.customSrc);
-      const targetIdx = emptyIdx !== -1 ? emptyIdx : 0;
+      targetIdx = emptyIdx !== -1 ? emptyIdx : 0;
       return prev.map((item, idx) =>
         idx === targetIdx
-          ? { ...item, customSrc: dataUrl, caption: item.customSrc ? item.caption : "party selfie! 📸" }
+          ? {
+              ...item,
+              customSrc: dataUrl,
+              sharedUrl: null,
+              caption: item.customSrc ? item.caption : "party selfie! 📸"
+            }
           : item
       );
     });
+    const serverUrl = await uploadDataUrlToServer(dataUrl);
+    if (serverUrl) {
+      setPolaroidPhotos((prev) =>
+        prev.map((item, idx) => (idx === targetIdx ? { ...item, sharedUrl: serverUrl } : item))
+      );
+    }
   };
 
   const handleVoicePlayChange = (playing) => {
@@ -237,6 +289,23 @@ export default function Home() {
       }
     }
     if (Object.keys(scDiff).length > 0) payload.sc = scDiff;
+    if (polaroidPhotos.some((p) => p.sharedUrl)) {
+      payload.p = polaroidPhotos.map((p) => ({
+        u: p.sharedUrl || null,
+        c: p.caption || "",
+        b: p.bg || "#fdf2d6",
+        r: p.rot || "-rotate-2",
+        cp: p.cropPos || "center"
+      }));
+    }
+    if (sharedAudioUrl) {
+      payload.au = {
+        u: sharedAudioUrl,
+        n: customAudioName || "Birthday Song",
+        ts: trimStart,
+        tw: trimWindow
+      };
+    }
     return payload;
   }, [
     recipientName,
@@ -254,7 +323,12 @@ export default function Home() {
     cakeTopperText,
     fontMood,
     skipMemoriesSlide,
-    studioConfig
+    studioConfig,
+    polaroidPhotos,
+    sharedAudioUrl,
+    customAudioName,
+    trimStart,
+    trimWindow
   ]);
 
   // Asynchronously deflate-compress share payload and generate short /w/[id]
@@ -359,6 +433,25 @@ export default function Home() {
         if (data.sc && typeof data.sc === "object") {
           setStudioConfig({ ...DEFAULT_STUDIO_CONFIG, ...data.sc });
         }
+        if (Array.isArray(data.p) && data.p.length >= 2) {
+          setPolaroidPhotos(
+            data.p.map((p) => ({
+              customSrc: p.u || null,
+              sharedUrl: p.u || null,
+              caption: p.c || "",
+              bg: p.b || "#fdf2d6",
+              rot: p.r || "-rotate-2",
+              cropPos: p.cp || "center"
+            }))
+          );
+        }
+        if (data.au && typeof data.au === "object" && data.au.u) {
+          setCustomAudioUrl(data.au.u);
+          setSharedAudioUrl(data.au.u);
+          setCustomAudioName(data.au.n || "Birthday Song");
+          if (typeof data.au.ts === "number") setTrimStart(data.au.ts);
+          if (typeof data.au.tw === "number" && data.au.tw >= 5) setTrimWindow(data.au.tw);
+        }
       } catch (e) {
         console.warn("Invalid URL hash data", e);
       }
@@ -422,11 +515,16 @@ export default function Home() {
         loadPolaroidPhotos().then((savedPhotos) => {
           if (savedPhotos) {
             setPolaroidPhotos(
-              savedPhotos.map((p) => ({
-                ...p,
-                customSrc: p.customSrc && !String(p.customSrc).startsWith("blob:") ? p.customSrc : null,
-                cropPos: p.cropPos || "center"
-              }))
+              savedPhotos.map((p, idx) => {
+                const defaultImg = idx === 1 ? "/memory-2.jpg" : idx === 2 ? "/memory-3.jpg" : null;
+                const cleanSrc = p.customSrc && !String(p.customSrc).startsWith("blob:") ? p.customSrc : defaultImg;
+                return {
+                  ...p,
+                  customSrc: cleanSrc,
+                  sharedUrl: p.sharedUrl || (cleanSrc && cleanSrc.startsWith("/memory-") ? cleanSrc : null),
+                  cropPos: p.cropPos || (idx === 2 ? "top" : "center")
+                };
+              })
             );
           }
         });
@@ -470,7 +568,10 @@ export default function Home() {
         savePolaroidPhotos(
           polaroidPhotos.map((p) => ({
             ...p,
-            customSrc: p.customSrc && String(p.customSrc).startsWith("data:") ? p.customSrc : null
+            customSrc:
+              p.customSrc && !String(p.customSrc).startsWith("blob:")
+                ? p.customSrc
+                : null
           }))
         );
       } catch (e) {
@@ -524,6 +625,11 @@ export default function Home() {
 
   // Restore saved custom audio (IndexedDB) & music playback state across refresh
   useEffect(() => {
+    // Do NOT overwrite shared link media with local IndexedDB music
+    if (window.location.hash.slice(1)) {
+      musicStateLoadedRef.current = true;
+      return;
+    }
     let cancelled = false;
     let savedState = null;
     try {
@@ -537,6 +643,9 @@ export default function Home() {
       }
       if (typeof savedState.trimWindow === "number" && savedState.trimWindow >= 5) {
         queueMicrotask(() => setTrimWindow(savedState.trimWindow));
+      }
+      if (typeof savedState.sharedAudioUrl === "string" && savedState.sharedAudioUrl) {
+        queueMicrotask(() => setSharedAudioUrl(savedState.sharedAudioUrl));
       }
       savedResumeTimeRef.current =
         typeof savedState.currentTime === "number" && savedState.currentTime >= 0
@@ -627,11 +736,12 @@ export default function Home() {
           isPlaying: isPlayingMusic,
           trimStart,
           trimWindow,
+          sharedAudioUrl,
           currentTime: customAudioRef.current?.currentTime || prev.currentTime || trimStart
         })
       );
     } catch {}
-  }, [isPlayingMusic, trimStart, trimWindow]);
+  }, [isPlayingMusic, trimStart, trimWindow, sharedAudioUrl]);
 
   // Sync melody
   useEffect(() => {
@@ -858,7 +968,7 @@ export default function Home() {
     setIsPlayingMusic(playing);
   };
 
-  const handleAudioUpload = (e) => {
+  const handleAudioUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
     if (customAudioUrl && customAudioUrl.startsWith("blob:")) {
@@ -867,12 +977,18 @@ export default function Home() {
     saveCustomAudioTrack(file);
     const url = URL.createObjectURL(file);
     setCustomAudioUrl(url);
+    setSharedAudioUrl("");
     setCustomAudioName(file.name);
     setTrimStart(0);
     savedResumeTimeRef.current = 0;
     setIsAudioPreviewing(false);
     if (musicBoxRef.current) musicBoxRef.current.stop();
     setIsPlayingMusic(false);
+    // Upload to /api/media so shared links include this music
+    const serverUrl = await uploadFileToServer(file);
+    if (serverUrl) {
+      setSharedAudioUrl(serverUrl);
+    }
   };
 
   const handleToggleAudioPreview = () => {
@@ -1325,8 +1441,8 @@ export default function Home() {
     setSkipMemoriesSlide(false);
     setPolaroidPhotos([
       { customSrc: null, caption: "that sunny picnic", bg: "#fdf2d6", rot: "-rotate-3", cropPos: "center" },
-      { customSrc: null, caption: "counting stars", bg: "#221e38", rot: "rotate-3", cropPos: "center" },
-      { customSrc: null, caption: "the great baking disaster", bg: "#fceae8", rot: "-rotate-2", cropPos: "center" },
+      { customSrc: "/memory-2.jpg", sharedUrl: "/memory-2.jpg", caption: "counting stars", bg: "#221e38", rot: "rotate-3", cropPos: "center" },
+      { customSrc: "/memory-3.jpg", sharedUrl: "/memory-3.jpg", caption: "the great baking disaster", bg: "#fceae8", rot: "-rotate-2", cropPos: "top" },
       { customSrc: null, caption: "top of the world", bg: "#f5e1f7", rot: "rotate-2", cropPos: "center" }
     ]);
   };
@@ -1885,9 +2001,9 @@ export default function Home() {
         giftType={giftType}
         setGiftType={setGiftType}
         hasLocalBlobMedia={
-          polaroidPhotos.some((p) => String(p.customSrc || "").startsWith("blob:")) ||
+          polaroidPhotos.some((p) => p.customSrc && !p.sharedUrl && !String(p.customSrc).startsWith("/api/media")) ||
           Boolean(voiceNoteUrl) ||
-          Boolean(customAudioUrl)
+          (Boolean(customAudioUrl) && !sharedAudioUrl && !String(customAudioUrl).startsWith("/api/media"))
         }
         inputCountdown={inputCountdown}
         setInputCountdown={setInputCountdown}
@@ -1897,6 +2013,7 @@ export default function Home() {
         customAudioUrl={customAudioUrl}
         customAudioName={customAudioName}
         setCustomAudioUrl={setCustomAudioUrl}
+        setSharedAudioUrl={setSharedAudioUrl}
         setCustomAudioName={setCustomAudioName}
         isAudioPreviewing={isAudioPreviewing}
         setIsAudioPreviewing={setIsAudioPreviewing}
