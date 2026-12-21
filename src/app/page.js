@@ -7,6 +7,7 @@ import { THEMES, DEFAULT_LETTER, FONT_MOODS, STUDIO_FONT_COLORS, SLIDE_LIST, INV
 import { encodeSharePayloadCompressed, encodeSharePayloadSync, decodeSharePayload } from "@/utils/shareCodec";
 import { compressImageFile } from "@/utils/imageCompress";
 import { saveCustomAudioTrack, loadCustomAudioTrack, clearCustomAudioTrack } from "@/utils/audioStore";
+import { savePolaroidPhotos, loadPolaroidPhotos, clearPolaroidPhotos } from "@/utils/imageStore";
 import { MusicBoxEngine } from "@/utils/musicBox";
 import CursorSparkles from "@/components/effects/CursorSparkles";
 import Screen1Envelope from "@/components/screens/Screen1Envelope";
@@ -417,6 +418,18 @@ export default function Home() {
         } catch (e) {
           console.warn("Could not load draft", e);
         }
+        // Restore full Polaroid images from IndexedDB (survives refreshes without 5MB localStorage limit)
+        loadPolaroidPhotos().then((savedPhotos) => {
+          if (savedPhotos) {
+            setPolaroidPhotos(
+              savedPhotos.map((p) => ({
+                ...p,
+                customSrc: p.customSrc && !String(p.customSrc).startsWith("blob:") ? p.customSrc : null,
+                cropPos: p.cropPos || "center"
+              }))
+            );
+          }
+        });
       }
       setDraftLoaded(true);
     });
@@ -449,10 +462,17 @@ export default function Home() {
           letterContent,
           polaroidPhotos: polaroidPhotos.map((p) => ({
             ...p,
-            customSrc: p.customSrc && String(p.customSrc).startsWith("data:") ? p.customSrc : null
+            customSrc: null
           }))
         };
         localStorage.setItem("birthday_wish_draft_v1", JSON.stringify(payload));
+        // Persist full Polaroid images in IndexedDB so local uploads survive refreshes
+        savePolaroidPhotos(
+          polaroidPhotos.map((p) => ({
+            ...p,
+            customSrc: p.customSrc && String(p.customSrc).startsWith("data:") ? p.customSrc : null
+          }))
+        );
       } catch (e) {
         console.warn("Could not save draft", e);
       }
@@ -1278,6 +1298,7 @@ export default function Home() {
     try {
       localStorage.removeItem("birthday_wish_draft_v1");
     } catch {}
+    clearPolaroidPhotos();
     setRecipientName("Aarav");
     setInputRecipient("Aarav");
     setSenderName("Riya");
