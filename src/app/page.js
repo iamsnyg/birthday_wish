@@ -151,7 +151,42 @@ export default function Home() {
     }
   };
 
-  const uploadFileToServer = async (file) => {
+  const uploadFileToServer = async (file, kind = "audio") => {
+    // 1. Try direct signed Browser -> Cloudinary upload (bypasses 4.5MB Vercel limit!)
+    try {
+      const signRes = await fetch("/api/media/sign", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kind })
+      });
+      if (signRes.ok) {
+        const sign = await signRes.json();
+        if (sign?.enabled && sign.cloudName && sign.signature) {
+          const fd = new FormData();
+          fd.append("file", file);
+          fd.append("api_key", sign.apiKey);
+          fd.append("timestamp", sign.timestamp);
+          fd.append("folder", sign.folder);
+          fd.append("public_id", sign.publicId);
+          fd.append("signature", sign.signature);
+          const cldUrl = `https://api.cloudinary.com/v1_1/${encodeURIComponent(sign.cloudName)}/${sign.resourceType}/upload`;
+          const cldRes = await fetch(cldUrl, { method: "POST", body: fd });
+          const cldData = await cldRes.json().catch(() => ({}));
+          if (cldRes.ok && cldData?.secure_url) {
+            return { url: cldData.secure_url, provider: "cloudinary", error: null };
+          }
+          return {
+            url: null,
+            provider: "cloudinary",
+            error: cldData?.error?.message || `Cloudinary HTTP ${cldRes.status}`
+          };
+        }
+      }
+    } catch (err) {
+      console.warn("Direct Cloudinary upload failed, trying /api/media:", err?.message);
+    }
+
+    // 2. Fallback: upload via /api/media
     try {
       const fd = new FormData();
       fd.append("file", file);
@@ -179,7 +214,7 @@ export default function Home() {
     // Upload to /api/media so shared links include this image
     const serverUrl = compressedUrl.startsWith("data:")
       ? await uploadDataUrlToServer(compressedUrl)
-      : (await uploadFileToServer(file))?.url;
+      : (await uploadFileToServer(file, "image"))?.url;
     if (serverUrl) {
       setPolaroidPhotos((prev) =>
         prev.map((item, idx) => (idx === index ? { ...item, sharedUrl: serverUrl } : item))
@@ -1046,9 +1081,9 @@ export default function Home() {
       probe.addEventListener("durationchange", onMeta, { once: true });
     } catch {}
 
-    // Upload to /api/media (Cloudinary CDN or local fallback) so shared links include this music
+    // Upload to /api/media (direct signed Cloudinary CDN or local fallback) so shared links include this music
     setAudioUploadStatus("uploading");
-    const result = await uploadFileToServer(file);
+    const result = await uploadFileToServer(file, "audio");
     if (result?.url) {
       setSharedAudioUrl(result.url);
       setAudioUploadStatus(result.provider === "cloudinary" ? "cloudinary" : "local");
