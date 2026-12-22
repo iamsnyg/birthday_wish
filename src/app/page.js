@@ -75,6 +75,7 @@ export default function Home() {
   // Custom Audio State (Instagram style trimmer)
   const [customAudioUrl, setCustomAudioUrl] = useState(null);
   const [sharedAudioUrl, setSharedAudioUrl] = useState("");
+  const [audioUploadStatus, setAudioUploadStatus] = useState(""); // "" | "uploading" | "uploaded" | error msg
   const [customAudioName, setCustomAudioName] = useState("");
   const [audioDuration, setAudioDuration] = useState(30);
   const [trimStart, setTrimStart] = useState(0);
@@ -155,11 +156,13 @@ export default function Home() {
       const fd = new FormData();
       fd.append("file", file);
       const res = await fetch("/api/media", { method: "POST", body: fd });
-      if (!res.ok) return null;
-      const json = await res.json();
-      return json?.url || null;
-    } catch {
-      return null;
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        return { url: null, error: json?.error || `HTTP ${res.status}` };
+      }
+      return { url: json?.url || null, provider: json?.provider || "local", error: null };
+    } catch (err) {
+      return { url: null, error: err?.message || "Network error" };
     }
   };
 
@@ -176,7 +179,7 @@ export default function Home() {
     // Upload to /api/media so shared links include this image
     const serverUrl = compressedUrl.startsWith("data:")
       ? await uploadDataUrlToServer(compressedUrl)
-      : await uploadFileToServer(file);
+      : (await uploadFileToServer(file))?.url;
     if (serverUrl) {
       setPolaroidPhotos((prev) =>
         prev.map((item, idx) => (idx === index ? { ...item, sharedUrl: serverUrl } : item))
@@ -822,9 +825,11 @@ export default function Home() {
     if (audio.readyState >= 1) syncDuration();
     audio.addEventListener("timeupdate", handleTimeUpdate);
     audio.addEventListener("loadedmetadata", syncDuration);
+    audio.addEventListener("durationchange", syncDuration);
     return () => {
       audio.removeEventListener("timeupdate", handleTimeUpdate);
       audio.removeEventListener("loadedmetadata", syncDuration);
+      audio.removeEventListener("durationchange", syncDuration);
     };
   }, [trimStart, trimWindow, customAudioUrl]);
 
@@ -1010,6 +1015,7 @@ export default function Home() {
   const handleAudioUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    e.target.value = "";
     if (customAudioUrl && customAudioUrl.startsWith("blob:")) {
       URL.revokeObjectURL(customAudioUrl);
     }
@@ -1023,10 +1029,31 @@ export default function Home() {
     setIsAudioPreviewing(false);
     if (musicBoxRef.current) musicBoxRef.current.stop();
     setIsPlayingMusic(false);
-    // Upload to /api/media so shared links include this music
-    const serverUrl = await uploadFileToServer(file);
-    if (serverUrl) {
-      setSharedAudioUrl(serverUrl);
+
+    // Probe real audio duration immediately so trim slider unlocks right away
+    try {
+      const probe = new Audio(url);
+      probe.preload = "metadata";
+      const onMeta = () => {
+        if (Number.isFinite(probe.duration) && probe.duration > 0) {
+          const dur = Math.floor(probe.duration);
+          setAudioDuration(dur);
+          setTrimWindow((prev) => Math.min(prev, Math.max(5, dur)));
+        }
+        probe.src = "";
+      };
+      probe.addEventListener("loadedmetadata", onMeta, { once: true });
+      probe.addEventListener("durationchange", onMeta, { once: true });
+    } catch {}
+
+    // Upload to /api/media (Cloudinary CDN or local fallback) so shared links include this music
+    setAudioUploadStatus("uploading");
+    const result = await uploadFileToServer(file);
+    if (result?.url) {
+      setSharedAudioUrl(result.url);
+      setAudioUploadStatus(result.provider === "cloudinary" ? "cloudinary" : "local");
+    } else {
+      setAudioUploadStatus(`error:${result?.error || "Upload failed"}`);
     }
   };
 
@@ -2054,6 +2081,8 @@ export default function Home() {
         setCustomAudioUrl={setCustomAudioUrl}
         sharedAudioUrl={sharedAudioUrl}
         setSharedAudioUrl={setSharedAudioUrl}
+        audioUploadStatus={audioUploadStatus}
+        setAudioUploadStatus={setAudioUploadStatus}
         setCustomAudioName={setCustomAudioName}
         isAudioPreviewing={isAudioPreviewing}
         setIsAudioPreviewing={setIsAudioPreviewing}

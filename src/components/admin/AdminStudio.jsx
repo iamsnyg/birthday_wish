@@ -72,6 +72,8 @@ export default function AdminStudio({
   handleAudioUpload,
   customAudioUrl,
   sharedAudioUrl = "",
+  audioUploadStatus = "",
+  setAudioUploadStatus,
   customAudioName,
   setCustomAudioUrl,
   setSharedAudioUrl,
@@ -729,8 +731,28 @@ export default function AdminStudio({
                       <div className="min-w-0">
                         <p className="font-bold text-xs text-slate-800 truncate">{customAudioName}</p>
                         <p className="text-[10px] font-semibold" style={{ color: accent }}>
-                          {Math.min(audioDuration, trimWindow)}s clip selected
+                          {Math.min(audioDuration, trimWindow)}s clip selected • Total: {Math.floor(audioDuration / 60)}:{String(audioDuration % 60).padStart(2, "0")}
                         </p>
+                        {audioUploadStatus === "uploading" && (
+                          <p className="text-[9.5px] font-semibold text-amber-600">
+                            ⏳ Uploading to cloud...
+                          </p>
+                        )}
+                        {audioUploadStatus === "cloudinary" && (
+                          <p className="text-[9.5px] font-semibold text-emerald-600">
+                            ☁️ Synced to Cloudinary — works on shared links!
+                          </p>
+                        )}
+                        {audioUploadStatus === "local" && (
+                          <p className="text-[9.5px] font-semibold text-sky-600">
+                            💾 Saved on local server
+                          </p>
+                        )}
+                        {audioUploadStatus.startsWith("error:") && (
+                          <p className="text-[9.5px] font-semibold text-rose-600">
+                            ⚠️ {audioUploadStatus.slice(6)}
+                          </p>
+                        )}
                       </div>
                       <button
                         onClick={handleToggleAudioPreview}
@@ -848,16 +870,21 @@ export default function AdminStudio({
 
                     <div>
                       <div className="flex justify-between text-[11px] font-semibold text-slate-600 mb-1">
-                        <span>Start: {Math.floor(trimStart)}s</span>
-                        <span>Clip: {Math.floor(trimStart)}s - {Math.min(audioDuration, Math.floor(trimStart + trimWindow))}s</span>
-                        <span>End: {audioDuration}s</span>
+                        <span>Start: {Math.floor(trimStart / 60)}:{String(Math.floor(trimStart % 60)).padStart(2, "0")}</span>
+                        <span>
+                          Clip: {Math.floor(trimStart / 60)}:{String(Math.floor(trimStart % 60)).padStart(2, "0")} -{" "}
+                          {Math.floor(Math.min(audioDuration, trimStart + trimWindow) / 60)}:
+                          {String(Math.floor(Math.min(audioDuration, trimStart + trimWindow) % 60)).padStart(2, "0")}
+                        </span>
+                        <span>End: {Math.floor(audioDuration / 60)}:{String(Math.floor(audioDuration % 60)).padStart(2, "0")}</span>
                       </div>
                       <input
                         type="range"
                         min="0"
                         max={Math.max(0, audioDuration - trimWindow)}
                         step="1"
-                        value={trimStart}
+                        disabled={audioDuration <= trimWindow}
+                        value={Math.min(trimStart, Math.max(0, audioDuration - trimWindow))}
                         onChange={(e) => {
                           const val = Number(e.target.value);
                           setTrimStart(val);
@@ -865,8 +892,13 @@ export default function AdminStudio({
                             customAudioRef.current.currentTime = val;
                           }
                         }}
-                        className="audio-track-slider cursor-pointer"
+                        className="audio-track-slider cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                       />
+                      {audioDuration <= trimWindow && (
+                        <p className="text-[9.5px] text-slate-400 mt-1">
+                          Start slide karne ke liye chhoti duration (e.g. 30s ya Custom) select karein.
+                        </p>
+                      )}
                     </div>
 
                     <button
@@ -885,6 +917,7 @@ export default function AdminStudio({
                         clearCustomAudioTrack();
                         setCustomAudioUrl(null);
                         setSharedAudioUrl?.("");
+                        setAudioUploadStatus?.("");
                         setCustomAudioName("");
                         setAudioDuration?.(30);
                         setTrimStart(0);

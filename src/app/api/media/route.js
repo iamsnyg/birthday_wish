@@ -15,8 +15,11 @@ const MIME_MAP = {
   ".mp3": "audio/mpeg",
   ".wav": "audio/wav",
   ".m4a": "audio/mp4",
+  ".mp4": "audio/mp4",
   ".aac": "audio/aac",
   ".ogg": "audio/ogg",
+  ".opus": "audio/ogg",
+  ".flac": "audio/flac",
   ".webm": "audio/webm"
 };
 
@@ -43,6 +46,8 @@ function extFromMime(mime = "", fallback = ".bin") {
   if (m.includes("gif")) return ".gif";
   if (m.includes("mpeg") || m.includes("mp3")) return ".mp3";
   if (m.includes("wav")) return ".wav";
+  if (m.includes("flac")) return ".flac";
+  if (m.includes("opus")) return ".opus";
   if (m.includes("mp4") || m.includes("m4a")) return ".m4a";
   if (m.includes("aac")) return ".aac";
   if (m.includes("ogg")) return ".ogg";
@@ -99,8 +104,8 @@ export async function POST(request) {
       if (!file || typeof file.arrayBuffer !== "function") {
         return NextResponse.json({ error: "Missing file" }, { status: 400 });
       }
-      if (file.size > 15 * 1024 * 1024) {
-        return NextResponse.json({ error: "File too large (max 15MB)" }, { status: 413 });
+      if (file.size > 25 * 1024 * 1024) {
+        return NextResponse.json({ error: "File too large (max 25MB)" }, { status: 413 });
       }
       const origExt = path.extname(file.name || "").toLowerCase();
       const ext = MIME_MAP[origExt] ? origExt : extFromMime(file.type, ".bin");
