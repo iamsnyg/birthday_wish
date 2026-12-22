@@ -71,6 +71,7 @@ export default function AdminStudio({
   setVoiceNoteUrl,
   handleAudioUpload,
   customAudioUrl,
+  sharedAudioUrl = "",
   customAudioName,
   setCustomAudioUrl,
   setSharedAudioUrl,
@@ -870,6 +871,14 @@ export default function AdminStudio({
 
                     <button
                       onClick={() => {
+                        if (sharedAudioUrl) {
+                          const m = String(sharedAudioUrl).match(/[?&]id=([^&]+)/);
+                          if (m?.[1]) {
+                            fetch(`/api/media?id=${encodeURIComponent(m[1])}&type=audio`, {
+                              method: "DELETE"
+                            }).catch(() => {});
+                          }
+                        }
                         if (customAudioUrl && customAudioUrl.startsWith("blob:")) {
                           URL.revokeObjectURL(customAudioUrl);
                         }

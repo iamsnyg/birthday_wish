@@ -185,22 +185,32 @@ export const INVITE_MESSAGE_TEMPLATES = [
   {
     id: "cozy",
     label: "💌 Sweet",
-    text: "✨ Psst {name}...\nAaj ka din sirf tumhare naam hai, aur maine tumhare liye ek chhota sa digital birthday surprise banaya hai 🎂💌\nIsme ek secret candle wish, kuch pyari memories aur ek chhota sa gift bhi chhupa hai ✨\n\n🕯️ Lights off karke yeh link open karna:\n{link}\n\n— With lots of love, {sender} 💖"
+    text: "✨ *For someone truly special — {name}* 🎂\nKuch log aise hote hain jo bina kuch kahe har din ko thoda aur khoobsurat bana dete hain.\nAaj tumhara din hai, aur maine tumhare liye sirf ek wish nahi… ek poora chhota sa digital jahaan banaya hai 💌\n\n🎧 Sound ON rakho, lights dim karo, aur yeh unseal karo:\n{link}\n\n— Always yours, {sender} 💖"
+  },
+  {
+    id: "heartfelt",
+    label: "💖 Heartfelt",
+    text: "🌸 *Happy Birthday, {name}!* ✨\nHar saal aata hai aur chala jaata hai, par kuch yaadein aur kuch log hamesha dil mein bas jaate hain.\nIs chhote se surprise mein meri taraf se tumhari har muskaan ke liye ek chhota sa thank-you chhupa hai 🥹🕯️\n\n💌 Ek minute sukoon se yahan click karna:\n{link}\n\n— Dil se, {sender} ❤️"
   },
   {
     id: "mystery",
     label: "🕵️ Mystery",
-    text: "🎁 *TOP SECRET FOR {name}* 🤫\nWarning: Isko kholne se pehle ek badi si smile zaroor le aana!\nTumhare liye kuch khaas, kuch silly aur bahut saara pyaar is envelope mein lock hai 💌✨\n\n👇 Wax seal todne ke liye yahan tap karo:\n{link}\n\n— Secretly crafted by {sender} ✨"
+    text: "🤫 *CLASSIFIED BIRTHDAY MAIL — {name} ONLY*\nRule #1: Kholne se pehle ek badi si smile le aao.\nRule #2: Headphones laga lena.\nRule #3: Aakhri slide par ek secret scratch gift tumhara intezaar kar raha hai! 🎁✨\n\n👇 Wax seal todne ke liye tap karo:\n{link}\n\n— Secretly crafted by {sender} ✨"
   },
   {
     id: "bestie",
     label: "🥳 Bestie",
-    text: "🚨 *BIRTHDAY ALERT!* 🚨\n{name}, aaj tumhara din hai aur normal wish toh bilkul nahi chalegi 🎂🔥\nCake kaatne se lekar secret gift scratch karne tak — sab kuch ready hai tumhare liye! 🎉\n\n👇 Apna interactive surprise abhi open karo:\n{link}\n\n— Your Bestie forever, {sender} 🥂"
+    text: "🚨 *STOP EVERYTHING — IT'S {name}'S DAY!* 🚨\nNormal 'Happy Birthday' text bhejna? Mere rehte hue kabhi nahi! 😎🎂\nCake cut karo, candles blow karo, aur dekho maine tumhare liye kya-kya masti chhupayi hai 🎉🔥\n\n👇 Jaldi se apna VIP surprise kholo:\n{link}\n\n— Your Partner-in-Crime, {sender} 🥂"
   },
   {
     id: "midnight",
     label: "🌙 Midnight",
-    text: "🌙 *Happy Birthday, {name}!* ✨\nGhadi mein 12 bajte hi sabse pehle apna special birthday surprise unseal karo 🕯️\nNaye saal ki shuruat ek pyaari si wish aur dher saari khushiyon ke saath 💖\n\n💌 Open your gift here:\n{link}\n\n— Always cheering for you, {sender} 💖"
+    text: "🌙 *12:00 AM — A New Chapter Begins, {name}* ✨\nJab poori duniya so rahi ho, tab tumhare liye aasmaan mein ek naya sitara muskuraya hai.\nAaj ki raat sirf wishes, magic aur tumhari khushiyon ke naam 🕯️💫\n\n✨ Apna midnight surprise yahan unseal karo:\n{link}\n\n— Cheering the loudest for you, {sender} 💖"
+  },
+  {
+    id: "aesthetic",
+    label: "🌸 Aesthetic",
+    text: "✦  *a little corner of the internet, just for {name}*  ✦\nwarm notes • soft melody • favorite memories • one secret gift 🎂\n\nopen slowly & smile a little:\n{link}\n\n— with love, {sender} 🤍"
   }
 ];
 

@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import os from "os";
 import { NextResponse } from "next/server";
+import { isCloudinaryConfigured, uploadBufferToCloudinary, deleteFromCloudinary } from "@/utils/cloudinary";
 
 const MEDIA_DIR = path.join(os.tmpdir(), "birthday-wish-media");
 
@@ -49,9 +50,46 @@ function extFromMime(mime = "", fallback = ".bin") {
   return fallback;
 }
 
+async function persistMediaBuffer(buf, ext) {
+  const isAudio = MIME_MAP[ext].startsWith("audio/");
+  const prefix = isAudio ? "aud" : "img";
+  const publicId = randomId(prefix);
+  const fileName = `${publicId}${ext}`;
+
+  // Primary: Cloudinary CDN (when CLOUDINARY_* env vars are set)
+  if (isCloudinaryConfigured()) {
+    try {
+      const result = await uploadBufferToCloudinary(buf, {
+        folder: isAudio ? "birthday_wish/audio" : "birthday_wish/images",
+        publicId,
+        resourceType: "auto",
+        mimeType: MIME_MAP[ext],
+        fileName
+      });
+      if (result?.secure_url) {
+        return {
+          id: result.public_id || fileName,
+          url: result.secure_url,
+          provider: "cloudinary"
+        };
+      }
+    } catch (err) {
+      console.warn("Cloudinary upload failed, falling back to local disk:", err?.message);
+    }
+  }
+
+  // Fallback: local temp disk
+  ensureMediaDir();
+  fs.writeFileSync(path.join(MEDIA_DIR, fileName), buf);
+  return {
+    id: fileName,
+    url: `/api/media?id=${fileName}`,
+    provider: "local"
+  };
+}
+
 export async function POST(request) {
   try {
-    ensureMediaDir();
     const contentType = request.headers.get("content-type") || "";
 
     // Handle multipart/form-data (audio / image file uploads)
@@ -69,11 +107,9 @@ export async function POST(request) {
       if (!MIME_MAP[ext]) {
         return NextResponse.json({ error: "Unsupported media type" }, { status: 400 });
       }
-      const prefix = MIME_MAP[ext].startsWith("audio/") ? "aud" : "img";
-      const fileName = `${randomId(prefix)}${ext}`;
       const buf = Buffer.from(await file.arrayBuffer());
-      fs.writeFileSync(path.join(MEDIA_DIR, fileName), buf);
-      return NextResponse.json({ id: fileName, url: `/api/media?id=${fileName}` });
+      const saved = await persistMediaBuffer(buf, ext);
+      return NextResponse.json(saved);
     }
 
     // Handle JSON dataUrl uploads (compressed Polaroid images)
@@ -93,10 +129,8 @@ export async function POST(request) {
     if (buf.length > 15 * 1024 * 1024) {
       return NextResponse.json({ error: "File too large (max 15MB)" }, { status: 413 });
     }
-    const prefix = MIME_MAP[ext].startsWith("audio/") ? "aud" : "img";
-    const fileName = `${randomId(prefix)}${ext}`;
-    fs.writeFileSync(path.join(MEDIA_DIR, fileName), buf);
-    return NextResponse.json({ id: fileName, url: `/api/media?id=${fileName}` });
+    const saved = await persistMediaBuffer(buf, ext);
+    return NextResponse.json(saved);
   } catch {
     return NextResponse.json({ error: "Upload failed" }, { status: 500 });
   }
@@ -129,5 +163,38 @@ export async function GET(request) {
     });
   } catch {
     return NextResponse.json({ error: "Failed to read media" }, { status: 500 });
+  }
+}
+
+/** DELETE (removes image or audio from Cloudinary or local disk) */
+export async function DELETE(request) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const rawId = (searchParams.get("id") || "").trim();
+    const type = searchParams.get("type") === "audio" ? "video" : "image";
+    if (!rawId) {
+      return NextResponse.json({ error: "Missing id" }, { status: 400 });
+    }
+
+    // Cloudinary public_id (contains "/" e.g. birthday_wish/images/img_xxx)
+    if (isCloudinaryConfigured() && rawId.startsWith("birthday_wish/")) {
+      const deleted = await deleteFromCloudinary(rawId, type);
+      return NextResponse.json({ id: rawId, deleted, provider: "cloudinary" });
+    }
+
+    // Local disk file cleanup
+    ensureMediaDir();
+    const safeName = path.basename(rawId);
+    if (!safeName || safeName !== rawId || !/^[a-z0-9_.-]+$/i.test(safeName)) {
+      return NextResponse.json({ error: "Invalid id" }, { status: 400 });
+    }
+    const filePath = path.join(MEDIA_DIR, safeName);
+    if (fs.existsSync(filePath)) {
+      fs.unlinkSync(filePath);
+      return NextResponse.json({ id: safeName, deleted: true, provider: "local" });
+    }
+    return NextResponse.json({ id: safeName, deleted: false, provider: "local" });
+  } catch {
+    return NextResponse.json({ error: "Delete failed" }, { status: 500 });
   }
 }

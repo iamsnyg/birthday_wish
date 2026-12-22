@@ -50,8 +50,8 @@ export default function Home() {
   const [selectedFinaleTeddyImg, setSelectedFinaleTeddyImg] = useState("/ballon teady1.webp");
   const [polaroidPhotos, setPolaroidPhotos] = useState([
     { customSrc: null, caption: "that sunny picnic", bg: "#fdf2d6", rot: "-rotate-3", cropPos: "center" },
-    { customSrc: "/memory-2.jpg", sharedUrl: "/memory-2.jpg", caption: "counting stars", bg: "#221e38", rot: "rotate-3", cropPos: "center" },
-    { customSrc: "/memory-3.jpg", sharedUrl: "/memory-3.jpg", caption: "the great baking disaster", bg: "#fceae8", rot: "-rotate-2", cropPos: "top" },
+    { customSrc: null, caption: "counting stars", bg: "#221e38", rot: "rotate-3", cropPos: "center" },
+    { customSrc: null, caption: "the great baking disaster", bg: "#fceae8", rot: "-rotate-2", cropPos: "center" },
     { customSrc: null, caption: "top of the world", bg: "#f5e1f7", rot: "rotate-2", cropPos: "center" }
   ]);
   const [letterContent, setLetterContent] = useState(DEFAULT_LETTER);
@@ -190,7 +190,19 @@ export default function Home() {
     );
   };
 
+  const deleteMediaFromServer = (sharedUrl, type = "image") => {
+    if (!sharedUrl) return;
+    try {
+      const m = String(sharedUrl).match(/[?&]id=([^&]+)/);
+      if (m?.[1]) {
+        fetch(`/api/media?id=${encodeURIComponent(m[1])}&type=${type}`, { method: "DELETE" }).catch(() => {});
+      }
+    } catch {}
+  };
+
   const resetPolaroidPhoto = (index) => {
+    const prevItem = polaroidPhotos[index];
+    if (prevItem?.sharedUrl) deleteMediaFromServer(prevItem.sharedUrl, "image");
     setPolaroidPhotos((prev) =>
       prev.map((item, idx) => (idx === index ? { ...item, customSrc: null, sharedUrl: null } : item))
     );
@@ -347,23 +359,50 @@ export default function Home() {
       const hash = await encodeSharePayloadCompressed(sharePayload);
       if (cancelled) return;
       setCompressedHash(hash);
+      const wishMeta = {
+        recipientName,
+        senderName,
+        birthdayDate,
+        letterContent,
+        mediaUrls: polaroidPhotos.map((p) => p.sharedUrl).filter(Boolean),
+        audioUrl: sharedAudioUrl || ""
+      };
       try {
-        const res = await fetch("/api/wish", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ hash })
-        });
-        if (res.ok) {
-          const json = await res.json();
-          if (!cancelled && json?.id) setShortWishId(json.id);
+        if (shortWishId) {
+          // UPDATE existing wish in-place (keeps the same /w/[id] link!)
+          await fetch("/api/wish", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: shortWishId, hash, meta: wishMeta })
+          });
+        } else {
+          // CREATE new short wish
+          const res = await fetch("/api/wish", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ hash, meta: wishMeta })
+          });
+          if (res.ok) {
+            const json = await res.json();
+            if (!cancelled && json?.id) setShortWishId(json.id);
+          }
         }
       } catch {}
-    }, 250);
+    }, 350);
     return () => {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [sharePayload]);
+  }, [
+    sharePayload,
+    shortWishId,
+    recipientName,
+    senderName,
+    birthdayDate,
+    letterContent,
+    polaroidPhotos,
+    sharedAudioUrl
+  ]);
 
   const getShareUrl = useCallback(() => {
     if (typeof window === "undefined") return "";
@@ -515,14 +554,14 @@ export default function Home() {
         loadPolaroidPhotos().then((savedPhotos) => {
           if (savedPhotos) {
             setPolaroidPhotos(
-              savedPhotos.map((p, idx) => {
-                const defaultImg = idx === 1 ? "/memory-2.jpg" : idx === 2 ? "/memory-3.jpg" : null;
-                const cleanSrc = p.customSrc && !String(p.customSrc).startsWith("blob:") ? p.customSrc : defaultImg;
+              savedPhotos.map((p) => {
+                const isRemovedDefault = p.customSrc === "/memory-2.jpg" || p.customSrc === "/memory-3.jpg";
+                const cleanSrc = p.customSrc && !String(p.customSrc).startsWith("blob:") && !isRemovedDefault ? p.customSrc : null;
                 return {
                   ...p,
                   customSrc: cleanSrc,
-                  sharedUrl: p.sharedUrl || (cleanSrc && cleanSrc.startsWith("/memory-") ? cleanSrc : null),
-                  cropPos: p.cropPos || (idx === 2 ? "top" : "center")
+                  sharedUrl: isRemovedDefault ? null : p.sharedUrl || null,
+                  cropPos: p.cropPos || "center"
                 };
               })
             );
@@ -1441,8 +1480,8 @@ export default function Home() {
     setSkipMemoriesSlide(false);
     setPolaroidPhotos([
       { customSrc: null, caption: "that sunny picnic", bg: "#fdf2d6", rot: "-rotate-3", cropPos: "center" },
-      { customSrc: "/memory-2.jpg", sharedUrl: "/memory-2.jpg", caption: "counting stars", bg: "#221e38", rot: "rotate-3", cropPos: "center" },
-      { customSrc: "/memory-3.jpg", sharedUrl: "/memory-3.jpg", caption: "the great baking disaster", bg: "#fceae8", rot: "-rotate-2", cropPos: "top" },
+      { customSrc: null, caption: "counting stars", bg: "#221e38", rot: "rotate-3", cropPos: "center" },
+      { customSrc: null, caption: "the great baking disaster", bg: "#fceae8", rot: "-rotate-2", cropPos: "center" },
       { customSrc: null, caption: "top of the world", bg: "#f5e1f7", rot: "rotate-2", cropPos: "center" }
     ]);
   };
@@ -2013,6 +2052,7 @@ export default function Home() {
         customAudioUrl={customAudioUrl}
         customAudioName={customAudioName}
         setCustomAudioUrl={setCustomAudioUrl}
+        sharedAudioUrl={sharedAudioUrl}
         setSharedAudioUrl={setSharedAudioUrl}
         setCustomAudioName={setCustomAudioName}
         isAudioPreviewing={isAudioPreviewing}
