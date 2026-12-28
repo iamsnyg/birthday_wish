@@ -17,6 +17,7 @@ jobs:
       - name: docker build and push
         uses: docker/build-push-action@v7
         with:
+          context: .
           push: true
           tags: ${{vars.DOCKERHUB_USERNAME}}/birthdaywish:latest
         
